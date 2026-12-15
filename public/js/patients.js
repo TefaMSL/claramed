@@ -183,12 +183,19 @@ function PatientFilePage(props) {
   var onBack  = props.onBack;
   var isAr    = (localStorage.getItem('claramed_lang') || 'en') === 'ar';
 
-  var tabState  = useState("prescriptions"); var tab = tabState[0]; var setTab = tabState[1];
-  var rxState   = useState([]);              var rxList = rxState[0]; var setRxList = rxState[1];
-  var modalSt   = useState(false);           var showRxModal = modalSt[0]; var setShowRxModal = modalSt[1];
-  var toastSt   = useState("");              var toast = toastSt[0]; var setToast = toastSt[1];
-  var formSt    = useState({ diagnosis: "", drugName: "", dose: "", freq: "Twice daily", duration: "7 days", notes: "" });
-  var form      = formSt[0]; var setForm = formSt[1];
+  var tabState    = useState("files"); var tab = tabState[0]; var setTab = tabState[1];
+  var rxState     = useState([]);      var rxList = rxState[0]; var setRxList = rxState[1];
+  var filesState  = useState([]);      var filesList = filesState[0]; var setFilesList = filesState[1];
+  var catState    = useState("all");   var fileCat = catState[0]; var setFileCat = catState[1];
+  var previewSt   = useState(null);    var previewFile = previewSt[0]; var setPreviewFile = previewSt[1];
+  var modalSt     = useState(false);   var showRxModal = modalSt[0]; var setShowRxModal = modalSt[1];
+  var upModalSt   = useState(false);   var showUpModal = upModalSt[0]; var setShowUpModal = upModalSt[1];
+  var uploadingSt = useState(false);   var uploading = uploadingSt[0]; var setUploading = uploadingSt[1];
+  var toastSt     = useState("");      var toast = toastSt[0]; var setToast = toastSt[1];
+  var formSt      = useState({ diagnosis: "", drugName: "", dose: "", freq: "Twice daily", duration: "7 days", notes: "" });
+  var form        = formSt[0]; var setForm = formSt[1];
+  var upFormSt    = useState({ category: "xray", title: "", notes: "", file_name: "", mime_type: "", size_bytes: 0, data_url: "" });
+  var upForm      = upFormSt[0]; var setUpForm = upFormSt[1];
 
   function loadRx() {
     apiFetch('/prescriptions?patient_id=' + patient.id)
@@ -196,7 +203,85 @@ function PatientFilePage(props) {
       .catch(function(){ setRxList([]); });
   }
 
-  useEffect(function(){ loadRx(); }, [patient.id]);
+  function loadFiles() {
+    apiFetch('/files?patient_id=' + patient.id)
+      .then(function(rows){ setFilesList(Array.isArray(rows) ? rows : []); })
+      .catch(function(){ setFilesList([]); });
+  }
+
+  useEffect(function(){ loadRx(); loadFiles(); }, [patient.id]);
+
+  function onFilePicked(e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    if (f.size > 1500000) {
+      setToast(isAr ? "حجم الملف كبير جداً (الحد الأقصى 1.5 ميجا)" : "File too large (max 1.5 MB)");
+      setTimeout(function(){ setToast(""); }, 3000);
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function(ev) {
+      setUpForm(function(prev) {
+        return Object.assign({}, prev, {
+          title: prev.title || f.name.replace(/\.[^/.]+$/, ""),
+          file_name: f.name,
+          mime_type: f.type || "application/octet-stream",
+          size_bytes: f.size,
+          data_url: ev.target.result
+        });
+      });
+    };
+    reader.readAsDataURL(f);
+  }
+
+  function saveFile() {
+    if (!upForm.title || !upForm.data_url) return;
+    setUploading(true);
+    apiFetch('/files', {
+      method: 'POST',
+      body: JSON.stringify({
+        patient_id: patient.id,
+        category: upForm.category,
+        title: upForm.title,
+        file_name: upForm.file_name,
+        mime_type: upForm.mime_type,
+        size_bytes: upForm.size_bytes,
+        notes: upForm.notes,
+        data_url: upForm.data_url
+      })
+    })
+    .then(function() {
+      setUploading(false);
+      setShowUpModal(false);
+      setUpForm({ category: "xray", title: "", notes: "", file_name: "", mime_type: "", size_bytes: 0, data_url: "" });
+      setToast(isAr ? "✓ تم رفع الملف الطبي وحفظه في ملف المريض" : "✓ Medical file uploaded & saved to D1");
+      setTimeout(function(){ setToast(""); }, 2600);
+      loadFiles();
+    })
+    .catch(function(err) {
+      setUploading(false);
+      setToast("Error: " + ((err && err.error) || "Upload failed"));
+      setTimeout(function(){ setToast(""); }, 3000);
+    });
+  }
+
+  function deleteFile(fileId) {
+    apiFetch('/files/' + fileId, { method: 'DELETE' })
+      .then(function() {
+        setFilesList(function(prev){ return prev.filter(function(x){ return x.id !== fileId; }); });
+        setToast(isAr ? "✓ تم حذف الملف" : "✓ File deleted");
+        setTimeout(function(){ setToast(""); }, 2200);
+      });
+  }
+
+  var fileCategories = [
+    { id: "all",    label: isAr ? "الكل"     : "All" },
+    { id: "xray",   label: isAr ? "أشعة"     : "X-Ray / Scan" },
+    { id: "lab",    label: isAr ? "تحاليل"   : "Lab Tests" },
+    { id: "rx",     label: isAr ? "روشتات"   : "Prescriptions" },
+    { id: "report", label: isAr ? "تقارير"   : "Reports" }
+  ];
+  var filteredFiles = filesList.filter(function(f){ return fileCat === "all" || f.category === fileCat; });
 
   var patApts = (ALL_APTS || []).filter(function(a){ return a.patientId === patient.id; })
     .sort(function(a,b){ return (b.date + b.time).localeCompare(a.date + a.time); });
@@ -265,14 +350,20 @@ function PatientFilePage(props) {
   return h('div', { className: "fade-in" },
     toast ? h('div', { style: { background: C.tealLight, color: C.teal, border: "1px solid " + C.border, borderRadius: 8, padding: "10px 14px", marginBottom: 16, fontWeight: 600, fontSize: 13 } }, toast) : null,
 
-    h('div', { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 } },
+    h('div', { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18, flexWrap: "wrap", gap: 10 } },
       h(Btn, { variant: "secondary", size: "sm", onClick: onBack },
         h(Icon, { name: "chevronLeft", size: 14 }),
         isAr ? "العودة للمرضى" : "Back to Patients"
       ),
-      h(Btn, { size: "sm", onClick: function(){ setShowRxModal(true); } },
-        h(Icon, { name: "plus", size: 14, color: "#fff" }),
-        isAr ? "روشتة جديدة" : "New Prescription"
+      h('div', { style: { display: "flex", gap: 8 } },
+        h(Btn, { variant: "secondary", size: "sm", onClick: function(){ setShowUpModal(true); } },
+          h(Icon, { name: "upload", size: 14 }),
+          isAr ? "رفع أشعة / تحليل / روشتة" : "Upload Medical File"
+        ),
+        h(Btn, { size: "sm", onClick: function(){ setShowRxModal(true); } },
+          h(Icon, { name: "plus", size: 14, color: "#fff" }),
+          isAr ? "روشتة جديدة" : "New Prescription"
+        )
       )
     ),
 
@@ -300,8 +391,9 @@ function PatientFilePage(props) {
     ),
 
     // Tabs
-    h('div', { style: { display: "inline-flex", gap: 4, padding: 3, background: "var(--seg-bg)", borderRadius: 9, border: "1px solid " + C.border, marginBottom: 16 } },
+    h('div', { style: { display: "inline-flex", gap: 4, padding: 3, background: "var(--seg-bg)", borderRadius: 9, border: "1px solid " + C.border, marginBottom: 16, flexWrap: "wrap" } },
       [
+        { id: "files",         label: (isAr ? "الملفات والأشعة والتحاليل" : "Medical Files") + " (" + filesList.length + ")" },
         { id: "prescriptions", label: t("prescriptions") + " (" + rxList.length + ")" },
         { id: "visits",        label: t("appointments")  + " (" + patApts.length + ")" }
       ].map(function(tb) {
@@ -316,7 +408,96 @@ function PatientFilePage(props) {
       })
     ),
 
-    tab === "prescriptions"
+    tab === "files"
+      ? h('div', null,
+          // Category filter bar
+          h('div', { style: { display: "flex", gap: 6, marginBottom: 14, flexWrap: "wrap" } },
+            fileCategories.map(function(c) {
+              var active = fileCat === c.id;
+              return h('button', {
+                key: c.id, type: "button", onClick: function(){ setFileCat(c.id); },
+                style: {
+                  padding: "5px 12px", borderRadius: 999, fontSize: 12, fontWeight: 600, cursor: "pointer",
+                  background: active ? C.teal : C.card,
+                  color: active ? "#fff" : C.textMid,
+                  border: "1px solid " + (active ? C.teal : C.border)
+                }
+              }, c.label);
+            })
+          ),
+          filteredFiles.length === 0
+            ? h(Card, { style: { padding: 36, textAlign: "center", color: C.textLight } },
+                h('div', { style: { marginBottom: 12 } }, isAr ? "لا توجد ملفات طبية في هذا القسم بعد." : "No medical files uploaded in this category yet."),
+                h(Btn, { size: "sm", onClick: function(){ setShowUpModal(true); } },
+                  h(Icon, { name: "upload", size: 14, color: "#fff" }),
+                  isAr ? "رفع أول ملف" : "Upload File"
+                )
+              )
+            : h('div', { style: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 14 } },
+                filteredFiles.map(function(f) {
+                  var isImg = (f.mime_type || "").indexOf("image/") === 0;
+                  var catObj = fileCategories.find(function(c){ return c.id === f.category; }) || { label: f.category };
+                  return h(Card, { key: f.id, style: { overflow: "hidden", display: "flex", flexDirection: "column" } },
+                    // Preview thumbnail
+                    h('div', {
+                      onClick: function(){ setPreviewFile(f); },
+                      style: {
+                        height: 150, background: C.surfaceAlt, borderBottom: "1px solid " + C.border,
+                        display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", overflow: "hidden", position: "relative"
+                      }
+                    },
+                      isImg
+                        ? h('img', { src: f.data_url, alt: f.title, style: { width: "100%", height: "100%", objectFit: "cover" } })
+                        : h('div', { style: { textAlign: "center", color: C.textLight } },
+                            h(Icon, { name: "fileText", size: 34, color: C.teal }),
+                            h('div', { style: { fontSize: 11.5, marginTop: 6, fontWeight: 600 } }, (f.mime_type || "PDF").toUpperCase())
+                          ),
+                      h('span', {
+                        style: {
+                          position: "absolute", top: 10, left: isAr ? "auto" : 10, right: isAr ? 10 : "auto",
+                          background: "rgba(15, 23, 42, 0.8)", color: "#5eead4",
+                          fontSize: 10.5, fontWeight: 700, padding: "3px 8px", borderRadius: 6
+                        }
+                      }, catObj.label)
+                    ),
+                    // Metadata + Actions
+                    h('div', { style: { padding: "14px 16px", flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 10 } },
+                      h('div', null,
+                        h('div', { style: { fontWeight: 700, color: C.text, fontSize: 14 } }, f.title),
+                        h('div', { className: "tabular", style: { fontSize: 11.5, color: C.textLight, marginTop: 2 } },
+                          f.created_at + " · " + Math.max(1, Math.round((f.size_bytes || 0) / 1024)) + " KB"
+                        ),
+                        f.notes ? h('div', { style: { fontSize: 12, color: C.textMid, marginTop: 6 } }, f.notes) : null
+                      ),
+                      h('div', { style: { display: "flex", gap: 6 } },
+                        h(Btn, { variant: "secondary", size: "sm", onClick: function(){ setPreviewFile(f); }, style: { flex: 1 } },
+                          h(Icon, { name: "eye", size: 13 }),
+                          isAr ? "عرض" : "View"
+                        ),
+                        h('a', {
+                          href: f.data_url, download: f.file_name || f.title,
+                          style: {
+                            padding: "6px 10px", borderRadius: 8, border: "1px solid " + C.borderDark,
+                            background: C.card, color: C.textMid, display: "inline-flex", alignItems: "center", justifyContent: "center", textDecoration: "none"
+                          },
+                          title: isAr ? "تحميل" : "Download"
+                        }, h(Icon, { name: "download", size: 13 })),
+                        h('button', {
+                          type: "button", className: "nav-btn",
+                          onClick: function(){ deleteFile(f.id); },
+                          title: isAr ? "حذف" : "Delete",
+                          style: {
+                            padding: "6px 10px", borderRadius: 8, border: "1px solid " + C.borderDark,
+                            background: C.card, color: C.red, cursor: "pointer", display: "inline-flex", alignItems: "center"
+                          }
+                        }, h(Icon, { name: "trash", size: 13, color: C.red }))
+                      )
+                    )
+                  );
+                })
+              )
+        )
+      : tab === "prescriptions"
       ? h('div', { style: { display: "flex", flexDirection: "column", gap: 12 } },
           rxList.length === 0
             ? h(Card, { style: { padding: 32, textAlign: "center", color: C.textLight } }, isAr ? "لا توجد روشتات مسجلة لهذا المريض بعد." : "No prescriptions recorded for this patient yet.")
@@ -371,6 +552,78 @@ function PatientFilePage(props) {
         h('div', { style: { display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 18 } },
           h(Btn, { variant: "secondary", onClick: function(){ setShowRxModal(false); } }, t("cancel")),
           h(Btn, { onClick: saveRx }, t("save"))
+        )
+      )
+    ) : null,
+
+    // Upload Medical File Modal
+    showUpModal ? h('div', {
+      style: { position: "fixed", inset: 0, background: "rgba(15, 23, 42, 0.55)", backdropFilter: "blur(3px)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 999, padding: 20 }
+    },
+      h('div', { className: "fade-in", style: { background: C.card, borderRadius: 12, border: "1px solid " + C.border, padding: 24, width: "100%", maxWidth: 440 } },
+        h('div', { style: { fontSize: 17, fontWeight: 700, color: C.text, marginBottom: 16 } }, isAr ? "رفع ملف طبي (أشعة / تحليل / روشتة)" : "Upload Medical File"),
+        h('div', { style: { display: "flex", flexDirection: "column", gap: 11 } },
+          h('select', { value: upForm.category, onChange: function(e){ setUpForm(Object.assign({}, upForm, { category: e.target.value })); }, style: inputStyle },
+            h('option', { value: "xray" },   isAr ? "أشعة (X-Ray / CT / MRI)" : "X-Ray / Scan"),
+            h('option', { value: "lab" },    isAr ? "تحاليل طبية (Lab Test)"   : "Lab Test"),
+            h('option', { value: "rx" },     isAr ? "صورة روشتة (Prescription)": "Scanned Prescription"),
+            h('option', { value: "report" }, isAr ? "تقرير طبي (Report)"       : "Medical Report")
+          ),
+          h('input', {
+            placeholder: isAr ? "عنوان الملف (مثال: أشعة بانوراما أو تحليل CBC)" : "Document title (e.g. Chest X-Ray or CBC)",
+            value: upForm.title,
+            onChange: function(e){ setUpForm(Object.assign({}, upForm, { title: e.target.value })); },
+            style: inputStyle
+          }),
+          h('div', {
+            style: {
+              border: "1.5px dashed " + C.borderDark, borderRadius: 9, padding: "14px",
+              background: C.surfaceAlt, textAlign: "center"
+            }
+          },
+            h('input', { type: "file", accept: "image/*,.pdf", onChange: onFilePicked, style: { fontSize: 12.5, color: C.textMid, width: "100%" } }),
+            upForm.file_name ? h('div', { style: { fontSize: 12, color: C.teal, fontWeight: 600, marginTop: 6 } }, "✓ " + upForm.file_name) : h('div', { style: { fontSize: 11.5, color: C.textLight, marginTop: 4 } }, isAr ? "يدعم صور JPG / PNG وملفات PDF (حتى 1.5 ميجا)" : "Supports JPG, PNG, WebP, and PDF (up to 1.5 MB)")
+          ),
+          h('textarea', {
+            placeholder: isAr ? "ملاحظات الطبيب على الأشعة أو التحليل..." : "Clinical notes / findings...",
+            rows: 2, value: upForm.notes,
+            onChange: function(e){ setUpForm(Object.assign({}, upForm, { notes: e.target.value })); },
+            style: Object.assign({}, inputStyle, { height: "auto", padding: 10 })
+          })
+        ),
+        h('div', { style: { display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 18 } },
+          h(Btn, { variant: "secondary", onClick: function(){ setShowUpModal(false); } }, t("cancel")),
+          h(Btn, { onClick: saveFile, disabled: uploading || !upForm.data_url }, uploading ? (isAr ? "جاري الرفع..." : "Uploading...") : (isAr ? "حفظ الملف" : "Save File"))
+        )
+      )
+    ) : null,
+
+    // Lightbox File Viewer Modal
+    previewFile ? h('div', {
+      onClick: function(){ setPreviewFile(null); },
+      style: { position: "fixed", inset: 0, background: "rgba(9, 13, 22, 0.8)", backdropFilter: "blur(4px)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 24 }
+    },
+      h('div', {
+        onClick: function(e){ e.stopPropagation(); },
+        style: { background: C.card, borderRadius: 12, border: "1px solid " + C.border, maxWidth: 820, width: "100%", maxHeight: "90vh", display: "flex", flexDirection: "column", overflow: "hidden" }
+      },
+        h('div', { style: { padding: "14px 18px", borderBottom: "1px solid " + C.border, display: "flex", justifyContent: "space-between", alignItems: "center" } },
+          h('div', null,
+            h('div', { style: { fontWeight: 700, color: C.text, fontSize: 15 } }, previewFile.title),
+            h('div', { style: { fontSize: 12, color: C.textLight } }, previewFile.file_name + " · " + previewFile.created_at)
+          ),
+          h('div', { style: { display: "flex", gap: 8 } },
+            h('a', {
+              href: previewFile.data_url, download: previewFile.file_name || previewFile.title,
+              style: { padding: "6px 12px", borderRadius: 7, background: C.teal, color: "#fff", fontSize: 12.5, fontWeight: 600, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 6 }
+            }, h(Icon, { name: "download", size: 13, color: "#fff" }), isAr ? "تحميل" : "Download"),
+            h(Btn, { variant: "secondary", size: "sm", onClick: function(){ setPreviewFile(null); } }, h(Icon, { name: "x", size: 14 }))
+          )
+        ),
+        h('div', { style: { padding: 18, overflow: "auto", flex: 1, display: "flex", justifyContent: "center", alignItems: "center", background: C.bg } },
+          (previewFile.mime_type || "").indexOf("image/") === 0
+            ? h('img', { src: previewFile.data_url, alt: previewFile.title, style: { maxWidth: "100%", maxHeight: "70vh", borderRadius: 8 } })
+            : h('iframe', { src: previewFile.data_url, style: { width: "100%", height: "70vh", border: "none", borderRadius: 8, background: "#fff" } })
         )
       )
     ) : null

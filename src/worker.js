@@ -431,6 +431,55 @@ export default {
           return json({ ...created, drugs: JSON.parse(created.drugs_json || "[]") });
         }
 
+        // Patient Medical Files (X-Rays, Lab Tests, Prescriptions, Reports)
+        if (pathname === "/api/files" && method === "GET") {
+          const patId = url.searchParams.get("patient_id");
+          const stmt = patId
+            ? env.DB.prepare("SELECT * FROM patient_files WHERE clinic_id = ? AND patient_id = ? ORDER BY created_at DESC, id DESC").bind(user.clinic_id, Number(patId))
+            : env.DB.prepare("SELECT id, clinic_id, patient_id, uploaded_by, category, title, file_name, mime_type, size_bytes, notes, created_at FROM patient_files WHERE clinic_id = ? ORDER BY created_at DESC, id DESC").bind(user.clinic_id);
+          const { results } = await stmt.all();
+          return json(results);
+        }
+
+        if (pathname === "/api/files" && method === "POST") {
+          const { patient_id, category, title, file_name, mime_type, size_bytes, notes, data_url } = await request.json();
+          if (!patient_id || !title || !data_url) {
+            return json({ error: "Patient, title, and file data are required." }, 400);
+          }
+          if (String(data_url).length > 2200000) {
+            return json({ error: "File is too large (max ~1.5 MB per file)." }, 413);
+          }
+          const createdAt = new Date().toISOString().slice(0, 10);
+          const res = await env.DB.prepare(
+            "INSERT INTO patient_files (clinic_id, patient_id, uploaded_by, category, title, file_name, mime_type, size_bytes, notes, data_url, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+          )
+            .bind(
+              user.clinic_id,
+              Number(patient_id),
+              user.id,
+              category || "lab",
+              title.trim(),
+              file_name || "document",
+              mime_type || "application/octet-stream",
+              Number(size_bytes) || 0,
+              notes || "",
+              data_url,
+              createdAt
+            )
+            .run();
+          const created = await env.DB.prepare("SELECT * FROM patient_files WHERE id = ?").bind(res.meta.last_row_id).first();
+          return json(created, 201);
+        }
+
+        const fileMatch = pathname.match(/^\/api\/files\/(\d+)$/);
+        if (fileMatch && method === "DELETE") {
+          const fileId = Number(fileMatch[1]);
+          await env.DB.prepare("DELETE FROM patient_files WHERE id = ? AND clinic_id = ?")
+            .bind(fileId, user.clinic_id)
+            .run();
+          return json({ deleted: true, id: fileId });
+        }
+
         // Users
         if (pathname === "/api/users" && method === "GET") {
           const { results } = await env.DB.prepare(
