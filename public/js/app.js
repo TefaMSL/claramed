@@ -42,9 +42,13 @@ function App() {
     Promise.all([
       apiFetch('/patients'),
       apiFetch('/appointments'),
-      apiFetch('/users')
+      apiFetch('/users'),
+      apiFetch('/clinic').catch(function(){ return null; })
     ])
     .then(function(results) {
+      if (results[3] && results[3].currency) {
+        localStorage.setItem('claramed_clinic', JSON.stringify(results[3]));
+      }
       var mappedPats = results[0].map(function(p) {
         return {
           id: p.id,
@@ -79,6 +83,11 @@ function App() {
           avatar: u.name.charAt(0).toUpperCase()
         };
       });
+      PATIENTS = mappedPats;
+      ALL_APTS = mappedApts;
+      USERS = mappedUsers;
+      todayApts = mappedApts.filter(function(a){ return a.date === TODAY_STR; });
+      thisMonthApts = mappedApts.filter(function(a){ return a.date && a.date.indexOf(thisMonthPrefix) === 0; });
       setPats(mappedPats);
       setApts(mappedApts);
       setUsers(mappedUsers);
@@ -156,17 +165,17 @@ function App() {
 
   var isRtl = (localStorage.getItem('claramed_lang') || 'en') === 'ar';
   var mainContainerStyle = {
-    flex: 1, padding: "32px 36px",
-    boxSizing: "border-box", maxWidth: "calc(100vw - 230px)"
+    flex: 1, padding: "28px 34px",
+    boxSizing: "border-box", maxWidth: "calc(100vw - 252px)"
   };
   if (isRtl) {
-    mainContainerStyle.marginRight = 230;
+    mainContainerStyle.marginRight = 252;
   } else {
-    mainContainerStyle.marginLeft = 230;
+    mainContainerStyle.marginLeft = 252;
   }
 
   return h('div', {
-    style: { display: "flex", fontFamily: isRtl ? "'Cairo', sans-serif" : "'Inter',system-ui,sans-serif", background: C.bg, minHeight: "100vh" }
+    style: { display: "flex", fontFamily: isRtl ? "'Cairo', sans-serif" : "'Plus Jakarta Sans',system-ui,sans-serif", background: "transparent", minHeight: "100vh" }
   },
     // Sidebar
     h(Sidebar, {
