@@ -157,6 +157,7 @@ function App() {
         if (user.role === "doctor")    return h(DoctorDashboard, { user: user });
         break;
       case "appointments":  return h(AppointmentsPage, { user: user, onReload: loadAllData });
+      case "schedules":     return h(SchedulesPage, { user: user, onReload: loadAllData });
       case "patients":
       case "my-patients":
       case "prescriptions": return h(PatientsPage, { user: user, onSelect: handleSelectPatient, onReload: loadAllData });

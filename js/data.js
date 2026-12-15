@@ -127,14 +127,15 @@ var STATUS = {
 
 // ─── NAVIGATION CONFIG ────────────────────────────────────────────
 var ROLE_NAV = {
-  manager:   ["dashboard","appointments","patients","reports","users","subscription","settings"],
-  reception: ["appointments","patients","settings"],
+  manager:   ["dashboard","appointments","schedules","patients","reports","users","subscription","settings"],
+  reception: ["appointments","schedules","patients","settings"],
   doctor:    ["my-patients","prescriptions","settings"],
 };
 
 var NAV_META = {
   "dashboard":     { icon:"dashboard",   label: function() { return t("dashboard"); }     },
   "appointments":  { icon:"calendar",    label: function() { return t("appointments"); }  },
+  "schedules":     { icon:"clock",       label: function() { return t("schedules"); }     },
   "patients":      { icon:"users",       label: function() { return t("patients"); }       },
   "reports":       { icon:"chart",       label: function() { return t("reports"); }        },
   "users":         { icon:"shield",      label: function() { return t("users"); } },
@@ -323,6 +324,7 @@ var TXT = {
   en: {
     dashboard: "Dashboard",
     appointments: "Appointments",
+    schedules: "Doctor Schedules",
     patients: "Patients",
     reports: "Reports",
     users: "Users & Access",
@@ -403,6 +405,7 @@ var TXT = {
   ar: {
     dashboard: "لوحة التحكم",
     appointments: "المواعيد",
+    schedules: "جدولة الأطباء",
     patients: "المرضى",
     reports: "التقارير",
     users: "المستخدمين والصلاحيات",

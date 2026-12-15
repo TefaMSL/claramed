@@ -340,16 +340,58 @@ export default {
         const aptMatch = pathname.match(/^\/api\/appointments\/(\d+)$/);
         if (aptMatch && method === "PATCH") {
           const aptId = Number(aptMatch[1]);
-          const { status } = await request.json();
-          const allowed = ["confirmed", "waiting", "done", "noshow"];
-          if (!allowed.includes(status)) return json({ error: "Invalid status" }, 400);
-          await env.DB.prepare("UPDATE appointments SET status = ? WHERE id = ? AND clinic_id = ?")
-            .bind(status, aptId, user.clinic_id)
+          const body = await request.json();
+          const fields = [];
+          const vals = [];
+          if (body.status !== undefined) {
+            const allowed = ["confirmed", "waiting", "done", "noshow"];
+            if (!allowed.includes(body.status)) return json({ error: "Invalid status" }, 400);
+            fields.push("status = ?");
+            vals.push(body.status);
+          }
+          if (body.date !== undefined) { fields.push("date = ?"); vals.push(body.date); }
+          if (body.time !== undefined) { fields.push("time = ?"); vals.push(body.time); }
+          if (body.doctor_id !== undefined) { fields.push("doctor_id = ?"); vals.push(Number(body.doctor_id)); }
+          if (fields.length === 0) return json({ error: "Nothing to update" }, 400);
+          vals.push(aptId, user.clinic_id);
+          await env.DB.prepare(`UPDATE appointments SET ${fields.join(", ")} WHERE id = ? AND clinic_id = ?`)
+            .bind(...vals)
             .run();
           const updated = await env.DB.prepare("SELECT * FROM appointments WHERE id = ? AND clinic_id = ?")
             .bind(aptId, user.clinic_id)
             .first();
           return json(updated);
+        }
+
+        // Doctor Schedules (Shifts & Time-Slot Durations)
+        if (pathname === "/api/schedules" && method === "GET") {
+          const { results } = await env.DB.prepare("SELECT * FROM doctor_schedules WHERE clinic_id = ?")
+            .bind(user.clinic_id)
+            .all();
+          return json(results.map((r) => ({ ...r, work_days: JSON.parse(r.work_days || "[0,1,2,3,4,6]") })));
+        }
+
+        const schedMatch = pathname.match(/^\/api\/schedules\/(\d+)$/);
+        if (schedMatch && method === "PUT") {
+          const docId = Number(schedMatch[1]);
+          const { work_days, start_time, end_time, slot_minutes } = await request.json();
+          const daysJson = JSON.stringify(Array.isArray(work_days) ? work_days : [0, 1, 2, 3, 4, 6]);
+          const slotMin = Math.max(10, Math.min(120, Number(slot_minutes) || 30));
+          await env.DB.prepare(
+            `INSERT INTO doctor_schedules (clinic_id, doctor_id, work_days, start_time, end_time, slot_minutes)
+             VALUES (?, ?, ?, ?, ?, ?)
+             ON CONFLICT(doctor_id) DO UPDATE SET
+               work_days = excluded.work_days,
+               start_time = excluded.start_time,
+               end_time = excluded.end_time,
+               slot_minutes = excluded.slot_minutes`
+          )
+            .bind(user.clinic_id, docId, daysJson, start_time || "09:00", end_time || "16:00", slotMin)
+            .run();
+          const saved = await env.DB.prepare("SELECT * FROM doctor_schedules WHERE doctor_id = ? AND clinic_id = ?")
+            .bind(docId, user.clinic_id)
+            .first();
+          return json({ ...saved, work_days: JSON.parse(saved.work_days || "[]") });
         }
 
         if (aptMatch && method === "DELETE") {

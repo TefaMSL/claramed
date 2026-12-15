@@ -53,6 +53,18 @@ CREATE TABLE IF NOT EXISTS appointments (
   FOREIGN KEY(doctor_id) REFERENCES users(id)
 );
 
+CREATE TABLE IF NOT EXISTS doctor_schedules (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  clinic_id INTEGER NOT NULL,
+  doctor_id INTEGER NOT NULL UNIQUE,
+  work_days TEXT NOT NULL DEFAULT '[0,1,2,3,4,6]',
+  start_time TEXT NOT NULL DEFAULT '09:00',
+  end_time TEXT NOT NULL DEFAULT '16:00',
+  slot_minutes INTEGER NOT NULL DEFAULT 30,
+  FOREIGN KEY(clinic_id) REFERENCES clinics(id),
+  FOREIGN KEY(doctor_id) REFERENCES users(id)
+);
+
 CREATE TABLE IF NOT EXISTS prescriptions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   clinic_id INTEGER NOT NULL,
@@ -64,5 +76,17 @@ CREATE TABLE IF NOT EXISTS prescriptions (
   notes TEXT,
   FOREIGN KEY(clinic_id) REFERENCES clinics(id),
   FOREIGN KEY(patient_id) REFERENCES patients(id),
+  FOREIGN KEY(doctor_id) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS doctor_schedules (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  clinic_id INTEGER NOT NULL,
+  doctor_id INTEGER NOT NULL UNIQUE,
+  work_days TEXT NOT NULL DEFAULT '[0,1,2,3,4,6]',
+  start_time TEXT NOT NULL DEFAULT '09:00',
+  end_time TEXT NOT NULL DEFAULT '16:00',
+  slot_minutes INTEGER NOT NULL DEFAULT 30,
+  FOREIGN KEY(clinic_id) REFERENCES clinics(id),
   FOREIGN KEY(doctor_id) REFERENCES users(id)
 );
