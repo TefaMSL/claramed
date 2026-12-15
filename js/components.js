@@ -47,18 +47,23 @@ function Icon(props) {
 }
 
 function BrandMark(props) {
-  var size = props.size || 32;
-  return h('div', {
-    style: {
-      width: size, height: size, borderRadius: Math.round(size * 0.26),
-      background: C.teal,
-      display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0
-    }
+  var size = props.size || 34;
+  return h('svg', {
+    width: size, height: size, viewBox: "0 0 40 40", fill: "none",
+    style: { flexShrink: 0, display: "block" }
   },
-    h('svg', { width: Math.round(size * 0.56), height: Math.round(size * 0.56), viewBox: "0 0 24 24", fill: "none", stroke: "#ffffff", strokeWidth: "2.8", strokeLinecap: "round" },
-      h('line', { x1: "12", y1: "5", x2: "12", y2: "19" }),
-      h('line', { x1: "5", y1: "12", x2: "19", y2: "12" })
-    )
+    h('defs', null,
+      h('linearGradient', { id: "cmBrandGrad", x1: "4", y1: "4", x2: "36", y2: "36", gradientUnits: "userSpaceOnUse" },
+        h('stop', { offset: "0%",   stopColor: "#14b8a6" }),
+        h('stop', { offset: "48%",  stopColor: "#0f766e" }),
+        h('stop', { offset: "100%", stopColor: "#115e59" })
+      )
+    ),
+    h('rect', { x: "2", y: "2", width: "36", height: "36", rx: "10", fill: "url(#cmBrandGrad)" }),
+    h('rect', { x: "2.75", y: "2.75", width: "34.5", height: "34.5", rx: "9.25", stroke: "#ffffff", strokeOpacity: "0.18", strokeWidth: "1.5" }),
+    h('path', { d: "M26.2 13.4A9.2 9.2 0 1 0 26.2 26.6", stroke: "#ffffff", strokeWidth: "3.2", strokeLinecap: "round" }),
+    h('path', { d: "M23.2 16.4V23.6M19.6 20H26.8", stroke: "#5eead4", strokeWidth: "2.6", strokeLinecap: "round" }),
+    h('circle', { cx: "29.4", cy: "11.2", r: "1.6", fill: "#99f6e4" })
   );
 }
 

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="512" height="512" fill="none">
+  <defs>
+    <linearGradient id="cmBg" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#14b8a6" />
+      <stop offset="48%" stop-color="#0f766e" />
+      <stop offset="100%" stop-color="#115e59" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="36" height="36" rx="10" fill="url(#cmBg)" />
+  <rect x="2.75" y="2.75" width="34.5" height="34.5" rx="9.25" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1.5" />
+  <!-- Geometric C arc for ClaraMed -->
+  <path d="M26.2 13.4A9.2 9.2 0 1 0 26.2 26.6" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" />
+  <!-- Precision clinical cross nested inside the C -->
+  <path d="M23.2 16.4V23.6M19.6 20H26.8" stroke="#5eead4" stroke-width="2.6" stroke-linecap="round" />
+  <!-- Subtle pulse accent dot -->
+  <circle cx="29.4" cy="11.2" r="1.6" fill="#99f6e4" />
+</svg>
