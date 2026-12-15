@@ -33,7 +33,10 @@ var ICON_PATHS = {
   printer:     '<polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
   trash:       '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
   edit:        '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',
-  fileText:    '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>'
+  fileText:    '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+  message:     '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
+  menu:        '<line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>',
+  x:           '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>'
 };
 
 function Icon(props) {
@@ -222,7 +225,15 @@ function Sidebar(props) {
     sidebarStyle.borderRight = "1px solid " + C.border;
   }
 
-  return h('aside', { style: sidebarStyle },
+  return h(Fragment, null,
+    h('div', {
+      className: "mobile-backdrop" + (props.mobileOpen ? " open" : ""),
+      onClick: props.onCloseMobile
+    }),
+    h('aside', {
+      className: "app-sidebar" + (props.mobileOpen ? " open" : ""),
+      style: sidebarStyle
+    },
 
     // Brand Header
     h('div', {
@@ -272,7 +283,7 @@ function Sidebar(props) {
         return h('button', {
           key: key,
           className: "nav-btn",
-          onClick: function() { setActive(key); },
+          onClick: function() { setActive(key); if (props.onCloseMobile) props.onCloseMobile(); },
           style: {
             width: "100%", display: "flex", alignItems: "center", gap: 10,
             padding: "8px 10px", borderRadius: 8, marginBottom: 2,
@@ -361,16 +372,28 @@ function Sidebar(props) {
         }
       }, h(Icon, { name: "logout", size: 13, color: C.textLight }), t("signOut"))
     )
-  );
+  ));
 }
 
-// ─── TOP APPLICATION BAR ─────────────────────────────────────────
+// ─── TOP APPLICATION BAR (With Global Patient Search + Mobile Menu)
 function TopBar(props) {
-  var active    = props.active;
-  var setActive = props.setActive;
-  var isAr      = (localStorage.getItem('claramed_lang') || 'en') === 'ar';
-  var meta      = NAV_META[active];
-  var pageTitle = meta ? (typeof meta.label === 'function' ? meta.label() : meta.label) : active;
+  var active          = props.active;
+  var setActive       = props.setActive;
+  var onSelectPatient = props.onSelectPatient;
+  var onOpenMobile    = props.onOpenMobile;
+  var isAr            = (localStorage.getItem('claramed_lang') || 'en') === 'ar';
+  var meta            = NAV_META[active];
+  var pageTitle       = meta ? (typeof meta.label === 'function' ? meta.label() : meta.label) : active;
+
+  var qState = useState(""); var query = qState[0]; var setQuery = qState[1];
+  var hits = query.trim().length > 0
+    ? (PATIENTS || []).filter(function(p) {
+        var q = query.toLowerCase().trim();
+        return (p.name || "").toLowerCase().indexOf(q) !== -1 ||
+               (p.phone || "").toLowerCase().indexOf(q) !== -1 ||
+               (p.mrn || "").toLowerCase().indexOf(q) !== -1;
+      }).slice(0, 6)
+    : [];
 
   return h('header', {
     style: {
@@ -378,18 +401,67 @@ function TopBar(props) {
       background: "var(--topbar-bg)",
       backdropFilter: "blur(8px)",
       borderBottom: "1px solid " + C.border,
-      padding: "0 28px",
-      display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16,
+      padding: "0 20px",
+      display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12,
       position: "sticky", top: 0, zIndex: 50
     }
   },
-    h('div', { style: { display: "flex", alignItems: "center", gap: 8, fontSize: 13.5 } },
-      h('span', { style: { color: C.textLight, fontWeight: 500 } }, "ClaraMed"),
-      h('span', { style: { color: C.borderDark } }, "/"),
+    h('div', { style: { display: "flex", alignItems: "center", gap: 10, fontSize: 13.5 } },
+      h('button', {
+        type: "button",
+        className: "nav-btn mobile-menu-btn",
+        onClick: onOpenMobile,
+        style: {
+          width: 34, height: 34, borderRadius: 8, border: "1px solid " + C.border,
+          background: C.surfaceAlt, color: C.text, cursor: "pointer",
+          alignItems: "center", justifyContent: "center"
+        }
+      }, h(Icon, { name: "menu", size: 17 })),
+      h('span', { className: "hide-sm", style: { color: C.textLight, fontWeight: 500 } }, "ClaraMed"),
+      h('span', { className: "hide-sm", style: { color: C.borderDark } }, "/"),
       h('span', { style: { color: C.text, fontWeight: 600 } }, pageTitle)
     ),
-    h('div', { style: { display: "flex", alignItems: "center", gap: 12 } },
+
+    // Global Quick Patient Search
+    h('div', { style: { position: "relative", flex: 1, maxWidth: 320 } },
+      h(Icon, { name: "search", size: 14, color: C.textLight, style: { position: "absolute", top: "50%", transform: "translateY(-50%)", left: isAr ? "auto" : 11, right: isAr ? 11 : "auto", pointerEvents: "none" } }),
+      h('input', {
+        value: query,
+        onChange: function(e){ setQuery(e.target.value); },
+        placeholder: isAr ? "بحث سريع عن مريض..." : "Quick search patients...",
+        style: {
+          width: "100%", height: 34, borderRadius: 8,
+          border: "1px solid " + C.border, background: C.surfaceAlt, color: C.text,
+          fontSize: 12.5, paddingLeft: isAr ? 10 : 32, paddingRight: isAr ? 32 : 10
+        }
+      }),
+      hits.length > 0 ? h('div', {
+        style: {
+          position: "absolute", top: 40, left: 0, right: 0, zIndex: 120,
+          background: C.card, border: "1px solid " + C.border, borderRadius: 10,
+          boxShadow: "0 14px 36px rgba(0,0,0,0.28)", overflow: "hidden"
+        }
+      },
+        hits.map(function(p) {
+          return h('div', {
+            key: p.id,
+            className: "row-hover",
+            onClick: function() { setQuery(""); if (onSelectPatient) onSelectPatient(p); },
+            style: { padding: "9px 12px", borderBottom: "1px solid " + C.divider, cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12.5 }
+          },
+            h('div', null,
+              h('div', { style: { fontWeight: 600, color: C.text } }, p.name),
+              h('div', { className: "tabular", style: { fontSize: 11, color: C.textLight } }, p.mrn + " · " + p.phone)
+            ),
+            h('span', { style: { fontSize: 11, color: C.teal, fontWeight: 600 } }, isAr ? "فتح" : "Open")
+          );
+        })
+      ) : null
+    ),
+
+    h('div', { style: { display: "flex", alignItems: "center", gap: 10 } },
       h('div', {
+        className: "hide-sm",
         style: {
           display: "inline-flex", alignItems: "center", gap: 6,
           fontSize: 12.5, color: C.textMid, background: C.surfaceAlt,
@@ -404,7 +476,7 @@ function TopBar(props) {
         onClick: function() { setActive("appointments"); }
       },
         h(Icon, { name: "plus", size: 14, color: "#fff" }),
-        isAr ? "موعد جديد" : "New booking"
+        h('span', { className: "hide-sm" }, isAr ? "موعد جديد" : "New booking")
       )
     )
   );

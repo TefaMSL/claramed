@@ -259,6 +259,38 @@ export default {
           return json({ token, user: safeUser });
         }
 
+        // Register New Clinic (Self-Serve SaaS Sign Up)
+        if (pathname === "/api/register" && method === "POST") {
+          const { clinicName, name, email, password, currency } = await request.json();
+          const cleanEmail = (email || "").trim().toLowerCase();
+          if (!clinicName || !name || !cleanEmail || !password || password.length < 6) {
+            return json({ error: "Clinic name, full name, email, and password (min 6 chars) are required." }, 400);
+          }
+          const exists = await env.DB.prepare("SELECT id FROM users WHERE lower(email) = lower(?)").bind(cleanEmail).first();
+          if (exists) {
+            return json({ error: "An account with this email already exists." }, 409);
+          }
+          const cRes = await env.DB.prepare(
+            "INSERT INTO clinics (name, plan, currency, email, phone, address, timezone, consultation_fee, follow_up_fee) VALUES (?, 'pro', ?, ?, '', '', 'UTC+2 Cairo', 150, 75)"
+          )
+            .bind(clinicName.trim(), currency || "USD", cleanEmail)
+            .run();
+          const clinicId = cRes.meta.last_row_id;
+          const hash = await hashPassword(password);
+          const uRes = await env.DB.prepare(
+            "INSERT INTO users (clinic_id, name, email, password, role, specialty) VALUES (?, ?, ?, ?, 'manager', 'Clinic Owner')"
+          )
+            .bind(clinicId, name.trim(), cleanEmail, hash)
+            .run();
+          const newUser = await env.DB.prepare("SELECT id, clinic_id, name, email, role, specialty FROM users WHERE id = ?")
+            .bind(uRes.meta.last_row_id)
+            .first();
+          const newClinic = await env.DB.prepare("SELECT * FROM clinics WHERE id = ?").bind(clinicId).first();
+          const secret = env.JWT_SECRET || "claramed_super_secret_key_123";
+          const token = await signJwt({ id: newUser.id, role: newUser.role, clinic_id: newUser.clinic_id }, secret);
+          return json({ token, user: newUser, clinic: newClinic }, 201);
+        }
+
         // All other API routes require JWT authentication
         const authResult = await authenticate(request, env);
         if (authResult.error) return authResult.error;

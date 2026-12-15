@@ -6,11 +6,44 @@ function Login(props) {
   var onLogin = props.onLogin;
   var isAr = (localStorage.getItem('claramed_lang') || 'en') === 'ar';
 
-  var emailState   = useState("");    var email   = emailState[0];   var setEmail   = emailState[1];
-  var passState    = useState("");    var pass    = passState[0];    var setPass    = passState[1];
-  var errorState   = useState("");    var error   = errorState[0];   var setError   = errorState[1];
-  var showPwState  = useState(false); var showPw  = showPwState[0];  var setShowPw  = showPwState[1];
-  var loadingState = useState(false); var loading = loadingState[0]; var setLoading = loadingState[1];
+  var modeState    = useState("login"); var mode    = modeState[0];    var setMode    = modeState[1];
+  var clinicState  = useState("");      var clinicN = clinicState[0];  var setClinicN = clinicState[1];
+  var fullNState   = useState("");      var fullN   = fullNState[0];   var setFullN   = fullNState[1];
+  var emailState   = useState("");      var email   = emailState[0];   var setEmail   = emailState[1];
+  var passState    = useState("");      var pass    = passState[0];    var setPass    = passState[1];
+  var errorState   = useState("");      var error   = errorState[0];   var setError   = errorState[1];
+  var showPwState  = useState(false);   var showPw  = showPwState[0];  var setShowPw  = showPwState[1];
+  var loadingState = useState(false);   var loading = loadingState[0]; var setLoading = loadingState[1];
+
+  function handleRegister() {
+    if (!clinicN.trim() || !fullN.trim() || !email.trim() || pass.length < 6) {
+      setError(isAr ? "من فضلك أدخل اسم العيادة والاسم والبريد وكلمة مرور (6 أحرف على الأقل)." : "Please fill clinic name, full name, email, and password (min 6 chars).");
+      return;
+    }
+    setLoading(true);
+    setError("");
+    apiFetch('/register', {
+      method: 'POST',
+      body: JSON.stringify({
+        clinicName: clinicN.trim(),
+        name: fullN.trim(),
+        email: email.trim().toLowerCase(),
+        password: pass,
+        currency: getCurrency()
+      })
+    })
+    .then(function(data) {
+      setLoading(false);
+      localStorage.setItem('claramed_token', data.token);
+      localStorage.setItem('claramed_user', JSON.stringify(data.user));
+      if (data.clinic) localStorage.setItem('claramed_clinic', JSON.stringify(data.clinic));
+      onLogin(data.user);
+    })
+    .catch(function(err) {
+      setLoading(false);
+      setError(err.error || (isAr ? "تعذر إنشاء العيادة." : "Could not create clinic account."));
+    });
+  }
 
   function handleLogin(optEmail, optPass) {
     var finalEmail = typeof optEmail === "string" ? optEmail : email;
@@ -107,13 +140,55 @@ function Login(props) {
       ),
 
       // Centered Form
-      h('div', { style: { width: "100%", maxWidth: 390, margin: "32px auto" } },
-        h('h1', { style: { fontSize: 26, fontWeight: 700, color: C.text, letterSpacing: "-0.03em", marginBottom: 6 } },
-          isAr ? "تسجيل الدخول للعيادة" : "Sign in to ClaraMed"
+      h('div', { style: { width: "100%", maxWidth: 390, margin: "24px auto" } },
+        // Segmented Sign In / Create Clinic Toggle
+        h('div', {
+          style: {
+            display: "grid", gridTemplateColumns: "1fr 1fr", gap: 4, padding: 3,
+            background: "var(--seg-bg)", borderRadius: 9, border: "1px solid " + C.border, marginBottom: 22
+          }
+        },
+          h('button', {
+            type: "button", onClick: function(){ setMode("login"); setError(""); },
+            style: {
+              padding: "7px 10px", borderRadius: 7, fontSize: 13, fontWeight: mode === "login" ? 600 : 500,
+              border: "none", cursor: "pointer",
+              background: mode === "login" ? C.card : "transparent",
+              color: mode === "login" ? C.text : C.textMid
+            }
+          }, isAr ? "تسجيل الدخول" : "Sign In"),
+          h('button', {
+            type: "button", onClick: function(){ setMode("register"); setError(""); },
+            style: {
+              padding: "7px 10px", borderRadius: 7, fontSize: 13, fontWeight: mode === "register" ? 600 : 500,
+              border: "none", cursor: "pointer",
+              background: mode === "register" ? C.card : "transparent",
+              color: mode === "register" ? C.text : C.textMid
+            }
+          }, isAr ? "إنشاء عيادة جديدة" : "Create Clinic")
         ),
-        h('p', { style: { fontSize: 14, color: C.textLight, marginBottom: 26 } },
-          isAr ? "أدخل بيانات حسابك للوصول إلى لوحة إدارة العيادة." : "Enter your credentials to access your clinical workspace."
+
+        h('h1', { style: { fontSize: 24, fontWeight: 700, color: C.text, letterSpacing: "-0.03em", marginBottom: 6 } },
+          mode === "register"
+            ? (isAr ? "ابدأ عيادتك على ClaraMed" : "Create your clinic workspace")
+            : (isAr ? "تسجيل الدخول للعيادة" : "Sign in to ClaraMed")
         ),
+        h('p', { style: { fontSize: 13.5, color: C.textLight, marginBottom: 22 } },
+          mode === "register"
+            ? (isAr ? "مساحة معزولة بالكامل على قاعدة بيانات Cloudflare D1 خلال ثوانٍ." : "Launch an isolated clinic database on Cloudflare D1 in seconds.")
+            : (isAr ? "أدخل بيانات حسابك للوصول إلى لوحة إدارة العيادة." : "Enter your credentials to access your clinical workspace.")
+        ),
+
+        mode === "register" ? h(Fragment, null,
+          h('div', { style: { marginBottom: 12 } },
+            h('label', { style: { display: "block", fontSize: 12.5, fontWeight: 600, color: C.text, marginBottom: 6 } }, isAr ? "اسم العيادة" : "Clinic Name"),
+            h('input', { value: clinicN, placeholder: isAr ? "مثال: عيادة النور التخصصية" : "e.g. Al-Noor Medical Center", onChange: function(e){ setClinicN(e.target.value); setError(""); }, style: inputStyle })
+          ),
+          h('div', { style: { marginBottom: 12 } },
+            h('label', { style: { display: "block", fontSize: 12.5, fontWeight: 600, color: C.text, marginBottom: 6 } }, isAr ? "اسم المدير / الطبيب" : "Your Full Name"),
+            h('input', { value: fullN, placeholder: isAr ? "د. محمد السيد" : "Dr. Mohamed Elsayid", onChange: function(e){ setFullN(e.target.value); setError(""); }, style: inputStyle })
+          )
+        ) : null,
 
         h('div', { style: { marginBottom: 14 } },
           h('label', { style: { display: "block", fontSize: 12.5, fontWeight: 600, color: C.text, marginBottom: 6 } }, t("email")),
@@ -156,10 +231,10 @@ function Login(props) {
         }, error) : null,
 
         h(Btn, {
-          onClick: function() { handleLogin(); },
+          onClick: function() { if (mode === "register") handleRegister(); else handleLogin(); },
           disabled: loading,
           style: { width: "100%", height: 42, fontSize: 14 }
-        }, loading ? t("loading") : t("signIn")),
+        }, loading ? t("loading") : (mode === "register" ? (isAr ? "إنشاء العيادة الآن" : "Create Clinic Workspace") : t("signIn"))),
 
         // Understated Demo Workspaces
         h('div', { style: { marginTop: 28, paddingTop: 20, borderTop: "1px solid " + C.border } },

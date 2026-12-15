@@ -55,6 +55,45 @@ function AppointmentsPage(props) {
     setTimeout(function(){ setToast(""); }, 2600);
   }
 
+  function sendWhatsApp(apt, pat, doc) {
+    var digits = String((pat && pat.phone) || "").replace(/[^0-9]/g, "");
+    if (digits.indexOf("0") === 0 && digits.length === 11) digits = "2" + digits; // Egypt country code helper
+    var clinic = {};
+    try { clinic = JSON.parse(localStorage.getItem('claramed_clinic') || '{}'); } catch(e) {}
+    var clinicName = clinic.name || "ClaraMed Clinic";
+    var msg = isAr
+      ? "مرحباً " + (pat.name || "") + "، نذكرك بموعدك في " + clinicName + " مع " + (doc.name || "") + " يوم " + apt.date + " الساعة " + apt.time + "."
+      : "Hello " + (pat.name || "") + ", reminder for your appointment at " + clinicName + " with " + (doc.name || "") + " on " + apt.date + " at " + apt.time + ".";
+    window.open("https://wa.me/" + digits + "?text=" + encodeURIComponent(msg), "_blank");
+  }
+
+  function printReceipt(apt, pat, doc) {
+    var clinic = {};
+    try { clinic = JSON.parse(localStorage.getItem('claramed_clinic') || '{}'); } catch(e) {}
+    var w = window.open('', '_blank', 'width=680,height=760');
+    if (!w) return;
+    w.document.write(
+      '<!DOCTYPE html><html><head><title>Receipt #' + apt.id + '</title>' +
+      '<style>body{font-family:Inter,Arial,sans-serif;color:#0f172a;padding:40px;max-width:620px;margin:0 auto}' +
+      '.top{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f766e;padding-bottom:16px;margin-bottom:24px}' +
+      '.row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #e5e7eb;font-size:14px}' +
+      '.total{display:flex;justify-content:space-between;padding:16px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:8px;margin-top:20px;font-size:18px;font-weight:800;color:#0f766e}' +
+      '</style></head><body>' +
+      '<div class="top"><div style="display:flex;align-items:center;gap:12px"><img src="' + window.location.origin + '/logo.svg" width="38" height="38" />' +
+      '<div><div style="font-size:19px;font-weight:800">' + (clinic.name || 'ClaraMed Clinic') + '</div><div style="font-size:12px;color:#64748b">' + (clinic.phone || '') + ' · ' + (clinic.address || '') + '</div></div></div>' +
+      '<div style="text-align:right;font-size:12px;color:#64748b"><strong>PAYMENT RECEIPT</strong><br/>INV-' + (10000 + Number(apt.id)) + '</div></div>' +
+      '<div class="row"><span>Patient</span><strong>' + (pat.name || '') + '</strong></div>' +
+      '<div class="row"><span>Clinician</span><strong>' + (doc.name || '') + '</strong></div>' +
+      '<div class="row"><span>Appointment Date & Time</span><strong>' + apt.date + ' · ' + apt.time + '</strong></div>' +
+      '<div class="row"><span>Visit Type</span><strong>' + apt.type + '</strong></div>' +
+      '<div class="row"><span>Status</span><strong style="text-transform:uppercase">' + apt.status + '</strong></div>' +
+      '<div class="total"><span>Total Amount</span><span>' + formatMoney(apt.fee) + '</span></div>' +
+      '<div style="margin-top:42px;font-size:12px;color:#64748b;text-align:center">Thank you for choosing ' + (clinic.name || 'ClaraMed') + ' · Powered by ClaraMed</div>' +
+      '<script>window.onload=function(){window.print();}</script></body></html>'
+    );
+    w.document.close();
+  }
+
   function updateStatus(aptId, nextStatus) {
     apiFetch('/appointments/' + aptId, {
       method: 'PATCH',
@@ -195,7 +234,7 @@ function AppointmentsPage(props) {
       h('div', {
         style: {
           padding: "10px 20px", borderBottom: "1px solid " + C.border, background: C.surfaceAlt,
-          display: "grid", gridTemplateColumns: "100px 60px 1.6fr 1.3fr 0.9fr 130px 76px 38px",
+          display: "grid", gridTemplateColumns: "96px 56px 1.5fr 1.2fr 0.85fr 122px 74px 96px",
           gap: 10, alignItems: "center", fontSize: 11, fontWeight: 600, color: C.textLight, textTransform: "uppercase", letterSpacing: "0.04em"
         }
       },
@@ -206,7 +245,7 @@ function AppointmentsPage(props) {
         h('div', null, t("type")),
         h('div', null, t("status")),
         h('div', { style: { textAlign: isAr ? "left" : "right" } }, t("fee")),
-        h('div', null, "")
+        h('div', { style: { textAlign: isAr ? "left" : "right" } }, t("actions"))
       ),
       filtered.length === 0
         ? h('div', { style: { padding: 40, textAlign: "center", color: C.textLight } }, t("noAppts"))
@@ -218,7 +257,7 @@ function AppointmentsPage(props) {
               className: "row-hover",
               style: {
                 padding: "10px 20px", borderBottom: "1px solid " + C.divider,
-                display: "grid", gridTemplateColumns: "100px 60px 1.6fr 1.3fr 0.9fr 130px 76px 38px",
+                display: "grid", gridTemplateColumns: "96px 56px 1.5fr 1.2fr 0.85fr 122px 74px 96px",
                 gap: 10, alignItems: "center", fontSize: 13
               }
             },
@@ -245,17 +284,26 @@ function AppointmentsPage(props) {
                 )
               ),
               h('div', { className: "tabular", style: { fontWeight: 600, color: C.text, textAlign: isAr ? "left" : "right" } }, formatMoney(a.fee)),
-              h('button', {
-                type: "button",
-                title: isAr ? "حذف الموعد" : "Delete appointment",
-                onClick: function(){ deleteApt(a.id); },
-                style: {
-                  width: 28, height: 28, borderRadius: 6, border: "1px solid transparent",
-                  background: "transparent", color: C.textLight, cursor: "pointer",
-                  display: "inline-flex", alignItems: "center", justifyContent: "center"
-                },
-                className: "nav-btn"
-              }, h(Icon, { name: "trash", size: 14 }))
+              h('div', { style: { display: "flex", justifyContent: "flex-end", gap: 3 } },
+                h('button', {
+                  type: "button", className: "nav-btn",
+                  title: isAr ? "تذكير واتساب" : "WhatsApp reminder",
+                  onClick: function(){ sendWhatsApp(a, pat, doc); },
+                  style: { width: 28, height: 28, borderRadius: 6, border: "none", background: "transparent", color: "#10b981", cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center" }
+                }, h(Icon, { name: "message", size: 14, color: "#10b981" })),
+                h('button', {
+                  type: "button", className: "nav-btn",
+                  title: isAr ? "طباعة إيصال" : "Print receipt",
+                  onClick: function(){ printReceipt(a, pat, doc); },
+                  style: { width: 28, height: 28, borderRadius: 6, border: "none", background: "transparent", color: C.textMid, cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center" }
+                }, h(Icon, { name: "printer", size: 14 })),
+                h('button', {
+                  type: "button", className: "nav-btn",
+                  title: isAr ? "حذف الموعد" : "Delete appointment",
+                  onClick: function(){ deleteApt(a.id); },
+                  style: { width: 28, height: 28, borderRadius: 6, border: "none", background: "transparent", color: C.textLight, cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center" }
+                }, h(Icon, { name: "trash", size: 14 }))
+              )
             );
           }),
       filtered.length > 80 ? h('div', {
