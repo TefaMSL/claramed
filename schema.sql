@@ -52,3 +52,17 @@ CREATE TABLE IF NOT EXISTS appointments (
   FOREIGN KEY(patient_id) REFERENCES patients(id),
   FOREIGN KEY(doctor_id) REFERENCES users(id)
 );
+
+CREATE TABLE IF NOT EXISTS prescriptions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  clinic_id INTEGER NOT NULL,
+  patient_id INTEGER NOT NULL,
+  doctor_id INTEGER NOT NULL,
+  date TEXT NOT NULL,
+  diagnosis TEXT NOT NULL,
+  drugs_json TEXT NOT NULL,
+  notes TEXT,
+  FOREIGN KEY(clinic_id) REFERENCES clinics(id),
+  FOREIGN KEY(patient_id) REFERENCES patients(id),
+  FOREIGN KEY(doctor_id) REFERENCES users(id)
+);

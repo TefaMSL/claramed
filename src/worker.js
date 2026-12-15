@@ -94,7 +94,7 @@ async function verifyJwt(token, secret) {
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Authorization",
 };
 
@@ -303,6 +303,58 @@ export default {
             .run();
           const created = await env.DB.prepare("SELECT * FROM appointments WHERE id = ?").bind(res.meta.last_row_id).first();
           return json(created);
+        }
+
+        const aptMatch = pathname.match(/^\/api\/appointments\/(\d+)$/);
+        if (aptMatch && method === "PATCH") {
+          const aptId = Number(aptMatch[1]);
+          const { status } = await request.json();
+          const allowed = ["confirmed", "waiting", "done", "noshow"];
+          if (!allowed.includes(status)) return json({ error: "Invalid status" }, 400);
+          await env.DB.prepare("UPDATE appointments SET status = ? WHERE id = ? AND clinic_id = ?")
+            .bind(status, aptId, user.clinic_id)
+            .run();
+          const updated = await env.DB.prepare("SELECT * FROM appointments WHERE id = ? AND clinic_id = ?")
+            .bind(aptId, user.clinic_id)
+            .first();
+          return json(updated);
+        }
+
+        if (aptMatch && method === "DELETE") {
+          const aptId = Number(aptMatch[1]);
+          await env.DB.prepare("DELETE FROM appointments WHERE id = ? AND clinic_id = ?")
+            .bind(aptId, user.clinic_id)
+            .run();
+          return json({ deleted: true, id: aptId });
+        }
+
+        // Prescriptions
+        if (pathname === "/api/prescriptions" && method === "GET") {
+          const patId = url.searchParams.get("patient_id");
+          const stmt = patId
+            ? env.DB.prepare("SELECT * FROM prescriptions WHERE clinic_id = ? AND patient_id = ? ORDER BY date DESC, id DESC").bind(user.clinic_id, Number(patId))
+            : env.DB.prepare("SELECT * FROM prescriptions WHERE clinic_id = ? ORDER BY date DESC, id DESC").bind(user.clinic_id);
+          const { results } = await stmt.all();
+          return json(results.map((r) => ({ ...r, drugs: JSON.parse(r.drugs_json || "[]") })));
+        }
+
+        if (pathname === "/api/prescriptions" && method === "POST") {
+          const { patient_id, doctor_id, date, diagnosis, drugs, notes } = await request.json();
+          const res = await env.DB.prepare(
+            "INSERT INTO prescriptions (clinic_id, patient_id, doctor_id, date, diagnosis, drugs_json, notes) VALUES (?, ?, ?, ?, ?, ?, ?)"
+          )
+            .bind(
+              user.clinic_id,
+              Number(patient_id),
+              Number(doctor_id || user.id),
+              date || new Date().toISOString().slice(0, 10),
+              diagnosis || "General Consultation",
+              JSON.stringify(Array.isArray(drugs) ? drugs : []),
+              notes || ""
+            )
+            .run();
+          const created = await env.DB.prepare("SELECT * FROM prescriptions WHERE id = ?").bind(res.meta.last_row_id).first();
+          return json({ ...created, drugs: JSON.parse(created.drugs_json || "[]") });
         }
 
         // Users

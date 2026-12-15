@@ -55,6 +55,31 @@ function AppointmentsPage(props) {
     setTimeout(function(){ setToast(""); }, 2600);
   }
 
+  function updateStatus(aptId, nextStatus) {
+    apiFetch('/appointments/' + aptId, {
+      method: 'PATCH',
+      body: JSON.stringify({ status: nextStatus })
+    })
+    .then(function() {
+      setApts(function(prev) {
+        return prev.map(function(item){ return item.id === aptId ? Object.assign({}, item, { status: nextStatus }) : item; });
+      });
+      showToast(isAr ? "✓ تم تحديث حالة الموعد في قاعدة البيانات" : "✓ Appointment status updated");
+      if (props.onReload) props.onReload();
+    })
+    .catch(function(err) { showToast("Error: " + (err.error || "Update failed")); });
+  }
+
+  function deleteApt(aptId) {
+    apiFetch('/appointments/' + aptId, { method: 'DELETE' })
+    .then(function() {
+      setApts(function(prev){ return prev.filter(function(item){ return item.id !== aptId; }); });
+      showToast(isAr ? "✓ تم حذف الموعد" : "✓ Appointment removed");
+      if (props.onReload) props.onReload();
+    })
+    .catch(function(err) { showToast("Error: " + (err.error || "Delete failed")); });
+  }
+
   function book() {
     if (!form.patient || !form.time) { showToast(isAr ? "من فضلك أدخل اسم المريض والوقت." : "Please fill patient name and time."); return; }
     var matched = PATIENTS.find(function(p){ return p.name.toLowerCase().indexOf(form.patient.toLowerCase()) !== -1; });
@@ -170,8 +195,8 @@ function AppointmentsPage(props) {
       h('div', {
         style: {
           padding: "10px 20px", borderBottom: "1px solid " + C.border, background: C.surfaceAlt,
-          display: "grid", gridTemplateColumns: "105px 64px 1.8fr 1.5fr 1fr 112px 84px",
-          gap: 12, alignItems: "center", fontSize: 11, fontWeight: 600, color: C.textLight, textTransform: "uppercase", letterSpacing: "0.04em"
+          display: "grid", gridTemplateColumns: "100px 60px 1.6fr 1.3fr 0.9fr 130px 76px 38px",
+          gap: 10, alignItems: "center", fontSize: 11, fontWeight: 600, color: C.textLight, textTransform: "uppercase", letterSpacing: "0.04em"
         }
       },
         h('div', null, t("date")),
@@ -180,7 +205,8 @@ function AppointmentsPage(props) {
         h('div', null, t("doctor")),
         h('div', null, t("type")),
         h('div', null, t("status")),
-        h('div', { style: { textAlign: isAr ? "left" : "right" } }, t("fee"))
+        h('div', { style: { textAlign: isAr ? "left" : "right" } }, t("fee")),
+        h('div', null, "")
       ),
       filtered.length === 0
         ? h('div', { style: { padding: 40, textAlign: "center", color: C.textLight } }, t("noAppts"))
@@ -191,9 +217,9 @@ function AppointmentsPage(props) {
               key: a.id,
               className: "row-hover",
               style: {
-                padding: "11px 20px", borderBottom: "1px solid " + C.divider,
-                display: "grid", gridTemplateColumns: "105px 64px 1.8fr 1.5fr 1fr 112px 84px",
-                gap: 12, alignItems: "center", fontSize: 13
+                padding: "10px 20px", borderBottom: "1px solid " + C.divider,
+                display: "grid", gridTemplateColumns: "100px 60px 1.6fr 1.3fr 0.9fr 130px 76px 38px",
+                gap: 10, alignItems: "center", fontSize: 13
               }
             },
               h('div', { className: "tabular", style: { color: C.textMid, fontWeight: 500 } }, a.date),
@@ -201,8 +227,35 @@ function AppointmentsPage(props) {
               h('div', { style: { fontWeight: 600, color: C.text } }, pat.name),
               h('div', { style: { color: C.textMid } }, doc.name),
               h('div', { style: { color: C.textLight, fontSize: 12.5 } }, a.type),
-              h('div', null, h(Badge, { status: a.status })),
-              h('div', { className: "tabular", style: { fontWeight: 600, color: C.text, textAlign: isAr ? "left" : "right" } }, formatMoney(a.fee))
+              h('div', null,
+                h('select', {
+                  value: a.status,
+                  onChange: function(e){ updateStatus(a.id, e.target.value); },
+                  style: {
+                    height: 28, padding: "0 8px", borderRadius: 6,
+                    border: "1px solid " + C.borderDark, background: C.surfaceAlt,
+                    color: a.status === "done" ? "#10b981" : a.status === "confirmed" ? "#3b82f6" : a.status === "waiting" ? "#f59e0b" : "#f43f5e",
+                    fontSize: 12, fontWeight: 600, cursor: "pointer", width: "100%"
+                  }
+                },
+                  h('option', { value: "confirmed" }, isAr ? "مؤكد"        : "Confirmed"),
+                  h('option', { value: "waiting" },   isAr ? "في الانتظار" : "Waiting"),
+                  h('option', { value: "done" },      isAr ? "مكتمل"       : "Completed"),
+                  h('option', { value: "noshow" },    isAr ? "غياب"        : "No-show")
+                )
+              ),
+              h('div', { className: "tabular", style: { fontWeight: 600, color: C.text, textAlign: isAr ? "left" : "right" } }, formatMoney(a.fee)),
+              h('button', {
+                type: "button",
+                title: isAr ? "حذف الموعد" : "Delete appointment",
+                onClick: function(){ deleteApt(a.id); },
+                style: {
+                  width: 28, height: 28, borderRadius: 6, border: "1px solid transparent",
+                  background: "transparent", color: C.textLight, cursor: "pointer",
+                  display: "inline-flex", alignItems: "center", justifyContent: "center"
+                },
+                className: "nav-btn"
+              }, h(Icon, { name: "trash", size: 14 }))
             );
           }),
       filtered.length > 80 ? h('div', {
