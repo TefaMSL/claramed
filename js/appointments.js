@@ -15,11 +15,49 @@ function AppointmentsPage(props) {
   useEffect(function() { setApts(ALL_APTS); }, [ALL_APTS]);
 
   var doctors = (USERS || []).filter(function(u){ return u.role === "doctor"; });
-  var defaultDocId = doctors[0] ? String(doctors[0].id) : "1";
+  var clinicians = doctors.length > 0 ? doctors : ((USERS || []).length > 0 ? USERS : (props.user ? [props.user] : []));
+  var defaultDocId = clinicians[0] ? String(clinicians[0].id) : String((props.user && props.user.id) || 1);
+  var defaultPatMode = (PATIENTS && PATIENTS.length > 0) ? String(PATIENTS[0].id) : "__new__";
 
-  var formState  = useState({ patient: "", doctorId: defaultDocId, date: TODAY_STR, time: "10:00", type: "Follow-up", fee: "250" });
+  var formState  = useState({
+    patientId: defaultPatMode, newPatName: "", newPatPhone: "",
+    doctorId: defaultDocId, date: TODAY_STR, time: "10:00", type: "Consultation", fee: "250"
+  });
   var form       = formState[0]; var setForm = formState[1];
+  var modalErrSt = useState(""); var modalErr = modalErrSt[0]; var setModalErr = modalErrSt[1];
+  var savingSt   = useState(false); var saving = savingSt[0]; var setSaving = savingSt[1];
   var toastState = useState(""); var toast   = toastState[0]; var setToast = toastState[1];
+
+  function openBookingModal() {
+    var curPats = PATIENTS || [];
+    var curClin = ((USERS || []).filter(function(u){ return u.role === "doctor"; }));
+    if (curClin.length === 0) curClin = (USERS || []).length > 0 ? USERS : (props.user ? [props.user] : []);
+    setForm({
+      patientId: curPats.length > 0 ? String(curPats[0].id) : "__new__",
+      newPatName: "",
+      newPatPhone: "",
+      doctorId: curClin[0] ? String(curClin[0].id) : String((props.user && props.user.id) || 1),
+      date: date || TODAY_STR,
+      time: "10:00",
+      type: "Consultation",
+      fee: "250"
+    });
+    setModalErr("");
+    setShowModal(true);
+  }
+
+  useEffect(function() {
+    if (window._openBookingOnMount) {
+      window._openBookingOnMount = false;
+      openBookingModal();
+    }
+    function onOpenEvent() {
+      window._openBookingOnMount = false;
+      openBookingModal();
+    }
+    window.addEventListener('claramed:open-booking', onOpenEvent);
+    return function() { window.removeEventListener('claramed:open-booking', onOpenEvent); };
+  }, []);
 
   var monthTabs = [
     { id: "all",     label: isAr ? "كل الـ 4 شهور" : "All 4 Months" },
@@ -120,28 +158,57 @@ function AppointmentsPage(props) {
   }
 
   function book() {
-    if (!form.patient || !form.time) { showToast(isAr ? "من فضلك أدخل اسم المريض والوقت." : "Please fill patient name and time."); return; }
-    var matched = PATIENTS.find(function(p){ return p.name.toLowerCase().indexOf(form.patient.toLowerCase()) !== -1; });
+    if (!form.time || !form.date) {
+      setModalErr(isAr ? "من فضلك اختر التاريخ والوقت." : "Please select date and time.");
+      return;
+    }
+    var isNewPat = form.patientId === "__new__";
+    if (isNewPat && !form.newPatName.trim()) {
+      setModalErr(isAr ? "من فضلك أدخل اسم المريض الجديد." : "Please enter the new patient's name.");
+      return;
+    }
 
-    apiFetch('/appointments', {
-      method: 'POST',
-      body: JSON.stringify({
-        patient_id: matched ? matched.id : (PATIENTS[0] ? PATIENTS[0].id : 1),
-        doctor_id:  parseInt(form.doctorId),
-        date:       form.date || date,
-        time:       form.time,
-        type:       form.type,
-        fee:        parseInt(form.fee) || 150
-      })
+    setSaving(true);
+    setModalErr("");
+
+    var resolvePatient = isNewPat
+      ? apiFetch('/patients', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: form.newPatName.trim(),
+            phone: form.newPatPhone.trim() || "010-000-0000",
+            age: 30,
+            blood_type: "O+",
+            allergies: "None",
+            doctor_id: parseInt(form.doctorId) || (props.user && props.user.id) || 1
+          })
+        }).then(function(createdPat) { return createdPat.id; })
+      : Promise.resolve(parseInt(form.patientId));
+
+    resolvePatient.then(function(finalPatientId) {
+      return apiFetch('/appointments', {
+        method: 'POST',
+        body: JSON.stringify({
+          patient_id: finalPatientId,
+          doctor_id:  parseInt(form.doctorId) || (props.user && props.user.id) || 1,
+          date:       form.date || date,
+          time:       form.time,
+          type:       form.type,
+          fee:        parseInt(form.fee) || 150
+        })
+      });
     })
-    .then(function() {
+    .then(function(createdApt) {
+      setSaving(false);
       setShowModal(false);
-      setForm({ patient: "", doctorId: defaultDocId, date: TODAY_STR, time: "10:00", type: "Follow-up", fee: "250" });
+      setDate(form.date || TODAY_STR);
+      setViewMode("day");
       showToast(t("bookSuccess"));
       if (props.onReload) props.onReload();
     })
     .catch(function(err) {
-      showToast("Error: " + (err.error || t("bookFailed")));
+      setSaving(false);
+      setModalErr((err && err.error) ? err.error : t("bookFailed"));
     });
   }
 
@@ -163,7 +230,7 @@ function AppointmentsPage(props) {
     h(PageHeader, {
       title:  t("appointments"),
       sub:    filtered.length + (isAr ? " موعد · إجمالي " : " appointments · Total ") + formatMoney(totalFees),
-      action: h(Btn, { onClick: function(){ setShowModal(true); } },
+      action: h(Btn, { onClick: openBookingModal },
         h(Icon, { name: "plus", size: 14, color: "#fff" }),
         isAr ? "حجز موعد جديد" : "New Appointment"
       ),
@@ -323,10 +390,38 @@ function AppointmentsPage(props) {
         style: { background: C.card, borderRadius: 12, border: "1px solid " + C.border, padding: 24, width: "100%", maxWidth: 420, boxShadow: "0 20px 50px rgba(15, 23, 42, 0.35)" }
       },
         h('div', { style: { fontSize: 17, fontWeight: 700, color: C.text, marginBottom: 16 } }, isAr ? "حجز موعد جديد" : "New Appointment"),
+        modalErr ? h('div', { style: { background: C.redLight, color: C.red, border: "1px solid " + C.red + "44", borderRadius: 8, padding: "8px 12px", fontSize: 12.5, fontWeight: 600, marginBottom: 12 } }, modalErr) : null,
         h('div', { style: { display: "flex", flexDirection: "column", gap: 11 } },
-          h('input', { placeholder: isAr ? "اسم المريض..." : "Patient name...", value: form.patient, onChange: function(e){ setForm(Object.assign({}, form, { patient: e.target.value })); }, style: inputStyle }),
-          h('select', { value: form.doctorId, onChange: function(e){ setForm(Object.assign({}, form, { doctorId: e.target.value })); }, style: inputStyle },
-            doctors.map(function(d){ return h('option', { key: d.id, value: d.id }, d.name); })
+          h('div', null,
+            h('label', { style: { display: "block", fontSize: 12, fontWeight: 600, color: C.textMid, marginBottom: 5 } }, t("patient")),
+            h('select', {
+              value: form.patientId,
+              onChange: function(e){ setForm(Object.assign({}, form, { patientId: e.target.value })); setModalErr(""); },
+              style: inputStyle
+            },
+              (PATIENTS || []).map(function(p){ return h('option', { key: p.id, value: String(p.id) }, p.name + " (" + p.mrn + ")"); }),
+              h('option', { value: "__new__" }, isAr ? "+ تسجيل مريض جديد..." : "+ Register new patient...")
+            )
+          ),
+          form.patientId === "__new__" ? h('div', { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 } },
+            h('input', {
+              placeholder: isAr ? "اسم المريض الجديد..." : "New patient name...",
+              value: form.newPatName,
+              onChange: function(e){ setForm(Object.assign({}, form, { newPatName: e.target.value })); setModalErr(""); },
+              style: inputStyle
+            }),
+            h('input', {
+              placeholder: isAr ? "رقم الهاتف..." : "Phone number...",
+              value: form.newPatPhone,
+              onChange: function(e){ setForm(Object.assign({}, form, { newPatPhone: e.target.value })); },
+              style: inputStyle
+            })
+          ) : null,
+          h('div', null,
+            h('label', { style: { display: "block", fontSize: 12, fontWeight: 600, color: C.textMid, marginBottom: 5 } }, t("doctor")),
+            h('select', { value: form.doctorId, onChange: function(e){ setForm(Object.assign({}, form, { doctorId: e.target.value })); }, style: inputStyle },
+              clinicians.map(function(d){ return h('option', { key: d.id, value: String(d.id) }, d.name); })
+            )
           ),
           h('div', { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 } },
             h('input', { type: "date", value: form.date, onChange: function(e){ setForm(Object.assign({}, form, { date: e.target.value })); }, style: inputStyle }),
@@ -334,17 +429,17 @@ function AppointmentsPage(props) {
           ),
           h('div', { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 } },
             h('select', { value: form.type, onChange: function(e){ setForm(Object.assign({}, form, { type: e.target.value })); }, style: inputStyle },
-              h('option', { value: "First Visit" }, "First Visit"),
-              h('option', { value: "Follow-up" },   "Follow-up"),
-              h('option', { value: "Checkup" },     "Checkup"),
-              h('option', { value: "Consultation" },"Consultation")
+              h('option', { value: "Consultation" }, isAr ? "كشف" : "Consultation"),
+              h('option', { value: "First Visit" },  isAr ? "زيارة أولى" : "First Visit"),
+              h('option', { value: "Follow-up" },    isAr ? "متابعة" : "Follow-up"),
+              h('option', { value: "Checkup" },      isAr ? "فحص دوري" : "Checkup")
             ),
             h('input', { type: "number", placeholder: "Fee", value: form.fee, onChange: function(e){ setForm(Object.assign({}, form, { fee: e.target.value })); }, style: inputStyle })
           )
         ),
         h('div', { style: { display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 20 } },
           h(Btn, { variant: "secondary", onClick: function(){ setShowModal(false); } }, t("cancel")),
-          h(Btn, { onClick: book }, isAr ? "تأكيد الحجز" : "Confirm Booking")
+          h(Btn, { onClick: book, disabled: saving }, saving ? (isAr ? "جاري الحفظ..." : "Saving...") : (isAr ? "تأكيد الحجز" : "Confirm Booking"))
         )
       )
     ) : null

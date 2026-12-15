@@ -473,7 +473,11 @@ function TopBar(props) {
       ),
       h(Btn, {
         size: "sm",
-        onClick: function() { setActive("appointments"); }
+        onClick: function() {
+          window._openBookingOnMount = true;
+          setActive("appointments");
+          window.dispatchEvent(new Event('claramed:open-booking'));
+        }
       },
         h(Icon, { name: "plus", size: 14, color: "#fff" }),
         h('span', { className: "hide-sm" }, isAr ? "موعد جديد" : "New booking")
