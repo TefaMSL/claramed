@@ -42,7 +42,7 @@ function SchedulesPage(props) {
 
   // Book slot modal state
   var bookSlotSt = useState(null); var bookSlotTime = bookSlotSt[0]; var setBookSlotTime = bookSlotSt[1];
-  var bookFormSt = useState({ patientId: (PATIENTS && PATIENTS[0]) ? String(PATIENTS[0].id) : "__new__", newPatName: "", newPatPhone: "", type: "Consultation", fee: "250" });
+  var bookFormSt = useState({ patientMode: "existing", patientId: (PATIENTS && PATIENTS[0]) ? String(PATIENTS[0].id) : "", newPatName: "", newPatPhone: "", type: "Consultation", fee: "250" });
   var bookForm   = bookFormSt[0]; var setBookForm = bookFormSt[1];
 
   // Reschedule modal state
@@ -130,14 +130,15 @@ function SchedulesPage(props) {
 
   function openBookSlot(slotTime) {
     setBookForm({
-      patientId: (PATIENTS && PATIENTS[0]) ? String(PATIENTS[0].id) : "__new__",
+      patientMode: (PATIENTS && PATIENTS.length > 0) ? "existing" : "new",
+      patientId: (PATIENTS && PATIENTS[0]) ? String(PATIENTS[0].id) : "",
       newPatName: "", newPatPhone: "", type: "Consultation", fee: "250"
     });
     setBookSlotTime(slotTime);
   }
 
   function confirmBookSlot() {
-    var isNew = bookForm.patientId === "__new__";
+    var isNew = bookForm.patientMode === "new";
     if (isNew && !bookForm.newPatName.trim()) return;
     var resolvePat = isNew
       ? apiFetch('/patients', {
@@ -447,16 +448,43 @@ function SchedulesPage(props) {
     },
       h('div', { className: "fade-in", style: { background: C.card, borderRadius: 12, border: "1px solid " + C.border, padding: 24, width: "100%", maxWidth: 420 } },
         h('div', { style: { fontSize: 17, fontWeight: 700, color: C.text, marginBottom: 4 } }, isAr ? "حجز سلوت" : "Book Time Slot"),
-        h('div', { className: "tabular", style: { fontSize: 12.5, color: C.teal, fontWeight: 600, marginBottom: 16 } }, date + " · " + bookSlotTime),
+        h('div', { className: "tabular", style: { fontSize: 12.5, color: C.teal, fontWeight: 600, marginBottom: 14 } }, date + " · " + bookSlotTime),
+        h('div', {
+          style: {
+            display: "grid", gridTemplateColumns: "1fr 1fr", gap: 4, padding: 3,
+            background: "var(--seg-bg)", borderRadius: 9, border: "1px solid " + C.border, marginBottom: 12
+          }
+        },
+          h('button', {
+            type: "button",
+            onClick: function(){ setBookForm(Object.assign({}, bookForm, { patientMode: "existing" })); },
+            style: {
+              padding: "6px 8px", borderRadius: 7, fontSize: 12.5, fontWeight: bookForm.patientMode === "existing" ? 700 : 500,
+              border: "none", cursor: "pointer",
+              background: bookForm.patientMode === "existing" ? C.card : "transparent",
+              color: bookForm.patientMode === "existing" ? C.text : C.textMid
+            }
+          }, isAr ? "مريض مسجل" : "Existing Patient"),
+          h('button', {
+            type: "button",
+            onClick: function(){ setBookForm(Object.assign({}, bookForm, { patientMode: "new" })); },
+            style: {
+              padding: "6px 8px", borderRadius: 7, fontSize: 12.5, fontWeight: bookForm.patientMode === "new" ? 700 : 500,
+              border: "none", cursor: "pointer",
+              background: bookForm.patientMode === "new" ? C.teal : "transparent",
+              color: bookForm.patientMode === "new" ? "#fff" : C.textMid
+            }
+          }, isAr ? "+ مريض جديد" : "+ New Patient")
+        ),
         h('div', { style: { display: "flex", flexDirection: "column", gap: 11 } },
-          h('select', { value: bookForm.patientId, onChange: function(e){ setBookForm(Object.assign({}, bookForm, { patientId: e.target.value })); }, style: inputStyle },
-            (PATIENTS || []).map(function(p){ return h('option', { key: p.id, value: String(p.id) }, p.name + " (" + p.mrn + ")"); }),
-            h('option', { value: "__new__" }, isAr ? "+ تسجيل مريض جديد..." : "+ Register new patient...")
-          ),
-          bookForm.patientId === "__new__" ? h('div', { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 } },
-            h('input', { placeholder: isAr ? "اسم المريض..." : "Patient name...", value: bookForm.newPatName, onChange: function(e){ setBookForm(Object.assign({}, bookForm, { newPatName: e.target.value })); }, style: inputStyle }),
-            h('input', { placeholder: isAr ? "الهاتف..." : "Phone...", value: bookForm.newPatPhone, onChange: function(e){ setBookForm(Object.assign({}, bookForm, { newPatPhone: e.target.value })); }, style: inputStyle })
-          ) : null,
+          bookForm.patientMode === "existing"
+            ? h('select', { value: bookForm.patientId, onChange: function(e){ setBookForm(Object.assign({}, bookForm, { patientId: e.target.value })); }, style: inputStyle },
+                (PATIENTS || []).map(function(p){ return h('option', { key: p.id, value: String(p.id) }, p.name + " (" + p.mrn + ")"); })
+              )
+            : h('div', { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 } },
+                h('input', { placeholder: isAr ? "اسم المريض *" : "Patient name *", value: bookForm.newPatName, onChange: function(e){ setBookForm(Object.assign({}, bookForm, { newPatName: e.target.value })); }, style: inputStyle }),
+                h('input', { placeholder: isAr ? "الهاتف..." : "Phone...", value: bookForm.newPatPhone, onChange: function(e){ setBookForm(Object.assign({}, bookForm, { newPatPhone: e.target.value })); }, style: inputStyle })
+              ),
           h('div', { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 } },
             h('select', { value: bookForm.type, onChange: function(e){ setBookForm(Object.assign({}, bookForm, { type: e.target.value })); }, style: inputStyle },
               h('option', { value: "Consultation" }, isAr ? "كشف" : "Consultation"),

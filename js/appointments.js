@@ -20,7 +20,9 @@ function AppointmentsPage(props) {
   var defaultPatMode = (PATIENTS && PATIENTS.length > 0) ? String(PATIENTS[0].id) : "__new__";
 
   var formState  = useState({
-    patientId: defaultPatMode, newPatName: "", newPatPhone: "",
+    patientMode: (PATIENTS && PATIENTS.length > 0) ? "existing" : "new",
+    patientId: (PATIENTS && PATIENTS.length > 0) ? String(PATIENTS[0].id) : "",
+    newPatName: "", newPatPhone: "", newPatAge: "",
     doctorId: defaultDocId, date: TODAY_STR, time: "10:00", type: "Consultation", fee: "250"
   });
   var form       = formState[0]; var setForm = formState[1];
@@ -33,9 +35,11 @@ function AppointmentsPage(props) {
     var curClin = ((USERS || []).filter(function(u){ return u.role === "doctor"; }));
     if (curClin.length === 0) curClin = (USERS || []).length > 0 ? USERS : (props.user ? [props.user] : []);
     setForm({
-      patientId: curPats.length > 0 ? String(curPats[0].id) : "__new__",
+      patientMode: curPats.length > 0 ? "existing" : "new",
+      patientId: curPats.length > 0 ? String(curPats[0].id) : "",
       newPatName: "",
       newPatPhone: "",
+      newPatAge: "",
       doctorId: curClin[0] ? String(curClin[0].id) : String((props.user && props.user.id) || 1),
       date: date || TODAY_STR,
       time: "10:00",
@@ -162,7 +166,7 @@ function AppointmentsPage(props) {
       setModalErr(isAr ? "من فضلك اختر التاريخ والوقت." : "Please select date and time.");
       return;
     }
-    var isNewPat = form.patientId === "__new__";
+    var isNewPat = form.patientMode === "new";
     if (isNewPat && !form.newPatName.trim()) {
       setModalErr(isAr ? "من فضلك أدخل اسم المريض الجديد." : "Please enter the new patient's name.");
       return;
@@ -177,7 +181,7 @@ function AppointmentsPage(props) {
           body: JSON.stringify({
             name: form.newPatName.trim(),
             phone: form.newPatPhone.trim() || "010-000-0000",
-            age: 30,
+            age: parseInt(form.newPatAge, 10) || 30,
             blood_type: "O+",
             allergies: "None",
             doctor_id: parseInt(form.doctorId) || (props.user && props.user.id) || 1
@@ -389,34 +393,71 @@ function AppointmentsPage(props) {
         className: "fade-in",
         style: { background: C.card, borderRadius: 12, border: "1px solid " + C.border, padding: 24, width: "100%", maxWidth: 420, boxShadow: "0 20px 50px rgba(15, 23, 42, 0.35)" }
       },
-        h('div', { style: { fontSize: 17, fontWeight: 700, color: C.text, marginBottom: 16 } }, isAr ? "حجز موعد جديد" : "New Appointment"),
+        h('div', { style: { fontSize: 17, fontWeight: 700, color: C.text, marginBottom: 14 } }, isAr ? "حجز موعد جديد" : "New Appointment"),
+        // Clear 2-Tab Toggle: Existing Patient vs New Patient
+        h('div', {
+          style: {
+            display: "grid", gridTemplateColumns: "1fr 1fr", gap: 4, padding: 3,
+            background: "var(--seg-bg)", borderRadius: 9, border: "1px solid " + C.border, marginBottom: 14
+          }
+        },
+          h('button', {
+            type: "button",
+            onClick: function(){ setForm(Object.assign({}, form, { patientMode: "existing" })); setModalErr(""); },
+            style: {
+              padding: "7px 8px", borderRadius: 7, fontSize: 12.5, fontWeight: form.patientMode === "existing" ? 700 : 500,
+              border: "none", cursor: "pointer",
+              background: form.patientMode === "existing" ? C.card : "transparent",
+              color: form.patientMode === "existing" ? C.text : C.textMid
+            }
+          }, isAr ? "مريض مسجل" : "Existing Patient"),
+          h('button', {
+            type: "button",
+            onClick: function(){ setForm(Object.assign({}, form, { patientMode: "new" })); setModalErr(""); },
+            style: {
+              padding: "7px 8px", borderRadius: 7, fontSize: 12.5, fontWeight: form.patientMode === "new" ? 700 : 500,
+              border: "none", cursor: "pointer",
+              background: form.patientMode === "new" ? C.teal : "transparent",
+              color: form.patientMode === "new" ? "#ffffff" : C.textMid
+            }
+          }, isAr ? "+ مريض جديد" : "+ New Patient")
+        ),
         modalErr ? h('div', { style: { background: C.redLight, color: C.red, border: "1px solid " + C.red + "44", borderRadius: 8, padding: "8px 12px", fontSize: 12.5, fontWeight: 600, marginBottom: 12 } }, modalErr) : null,
         h('div', { style: { display: "flex", flexDirection: "column", gap: 11 } },
-          h('div', null,
-            h('label', { style: { display: "block", fontSize: 12, fontWeight: 600, color: C.textMid, marginBottom: 5 } }, t("patient")),
-            h('select', {
-              value: form.patientId,
-              onChange: function(e){ setForm(Object.assign({}, form, { patientId: e.target.value })); setModalErr(""); },
-              style: inputStyle
-            },
-              (PATIENTS || []).map(function(p){ return h('option', { key: p.id, value: String(p.id) }, p.name + " (" + p.mrn + ")"); }),
-              h('option', { value: "__new__" }, isAr ? "+ تسجيل مريض جديد..." : "+ Register new patient...")
-            )
-          ),
-          form.patientId === "__new__" ? h('div', { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 } },
-            h('input', {
-              placeholder: isAr ? "اسم المريض الجديد..." : "New patient name...",
-              value: form.newPatName,
-              onChange: function(e){ setForm(Object.assign({}, form, { newPatName: e.target.value })); setModalErr(""); },
-              style: inputStyle
-            }),
-            h('input', {
-              placeholder: isAr ? "رقم الهاتف..." : "Phone number...",
-              value: form.newPatPhone,
-              onChange: function(e){ setForm(Object.assign({}, form, { newPatPhone: e.target.value })); },
-              style: inputStyle
-            })
-          ) : null,
+          form.patientMode === "existing"
+            ? h('div', null,
+                h('label', { style: { display: "block", fontSize: 12, fontWeight: 600, color: C.textMid, marginBottom: 5 } }, t("patient")),
+                h('select', {
+                  value: form.patientId,
+                  onChange: function(e){ setForm(Object.assign({}, form, { patientId: e.target.value })); setModalErr(""); },
+                  style: inputStyle
+                },
+                  (PATIENTS || []).map(function(p){ return h('option', { key: p.id, value: String(p.id) }, p.name + " (" + p.mrn + ")"); })
+                )
+              )
+            : h('div', { style: { display: "flex", flexDirection: "column", gap: 10, padding: "12px", borderRadius: 9, background: C.surfaceAlt, border: "1px solid " + C.border } },
+                h('input', {
+                  placeholder: isAr ? "اسم المريض الجديد *" : "New patient full name *",
+                  value: form.newPatName,
+                  onChange: function(e){ setForm(Object.assign({}, form, { newPatName: e.target.value })); setModalErr(""); },
+                  style: inputStyle
+                }),
+                h('div', { style: { display: "grid", gridTemplateColumns: "1.4fr 0.6fr", gap: 10 } },
+                  h('input', {
+                    placeholder: isAr ? "رقم الهاتف (واتساب)" : "Phone number",
+                    value: form.newPatPhone,
+                    onChange: function(e){ setForm(Object.assign({}, form, { newPatPhone: e.target.value })); },
+                    style: inputStyle
+                  }),
+                  h('input', {
+                    type: "number",
+                    placeholder: isAr ? "العمر" : "Age",
+                    value: form.newPatAge,
+                    onChange: function(e){ setForm(Object.assign({}, form, { newPatAge: e.target.value })); },
+                    style: inputStyle
+                  })
+                )
+              ),
           h('div', null,
             h('label', { style: { display: "block", fontSize: 12, fontWeight: 600, color: C.textMid, marginBottom: 5 } }, t("doctor")),
             h('select', { value: form.doctorId, onChange: function(e){ setForm(Object.assign({}, form, { doctorId: e.target.value })); }, style: inputStyle },
