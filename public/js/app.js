@@ -35,6 +35,13 @@ function App() {
   var aptsState = useState([]); var apts = aptsState[0]; var setApts = aptsState[1];
   var usersState = useState([]); var users = usersState[0]; var setUsers = usersState[1];
   var loadingState = useState(false); var loading = loadingState[0]; var setLoading = loadingState[1];
+  var prefTickState = useState(0);    var _prefTick = prefTickState[0]; var setPrefTick = prefTickState[1];
+
+  useEffect(function() {
+    function onPrefs() { setPrefTick(function(n){ return n + 1; }); }
+    window.addEventListener('claramed:prefs', onPrefs);
+    return function() { window.removeEventListener('claramed:prefs', onPrefs); };
+  }, []);
 
   function loadAllData() {
     if (!user) return;

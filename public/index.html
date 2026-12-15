@@ -13,31 +13,69 @@
     var initialLang = localStorage.getItem('claramed_lang') || 'en';
     document.documentElement.dir = initialLang === 'ar' ? 'rtl' : 'ltr';
     document.documentElement.lang = initialLang;
+    var initialTheme = localStorage.getItem('claramed_theme') || 'light';
+    document.documentElement.setAttribute('data-theme', initialTheme);
   </script>
   <style>
+    :root {
+      --bg: #f7f8fa;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --surface-hover: #f1f5f9;
+      --topbar-bg: rgba(255, 255, 255, 0.92);
+      --border: #e5e7eb;
+      --border-dark: #d1d5db;
+      --divider: #f1f5f9;
+      --text: #0f172a;
+      --text-mid: #475569;
+      --text-light: #64748b;
+      --teal: #0f766e;
+      --teal-soft: #f0fdfa;
+      --seg-bg: #eef2f6;
+      --grid-line: #e5e7eb;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #172033;
+      --surface-hover: #1e293b;
+      --topbar-bg: rgba(17, 24, 39, 0.9);
+      --border: #1f2937;
+      --border-dark: #334155;
+      --divider: #1e293b;
+      --text: #f1f5f9;
+      --text-mid: #cbd5e1;
+      --text-light: #94a3b8;
+      --teal: #14b8a6;
+      --teal-soft: rgba(20, 184, 166, 0.14);
+      --seg-bg: #172033;
+      --grid-line: #1f2937;
+    }
+
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Inter', 'Cairo', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: #f7f8fa;
-      color: #0f172a;
+      background: var(--bg);
+      color: var(--text);
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
       font-size: 14px;
       line-height: 1.5;
+      transition: background 0.18s ease, color 0.18s ease;
     }
     #root { min-height: 100vh; }
     input, select, textarea, button { font-family: inherit; }
 
     input:focus, select:focus, textarea:focus {
-      border-color: #0f766e !important;
-      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12) !important;
+      border-color: var(--teal) !important;
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.18) !important;
       outline: none;
     }
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    ::-webkit-scrollbar-thumb { background: var(--border-dark); border-radius: 999px; }
 
     .tabular { font-variant-numeric: tabular-nums; }
 
@@ -48,36 +86,36 @@
     }
 
     .surface-card {
-      background: #ffffff;
-      border: 1px solid #e5e7eb;
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 12px;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
-      transition: border-color 0.15s ease;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: border-color 0.15s ease, background 0.18s ease;
     }
     .surface-card:hover {
-      border-color: #d1d5db;
+      border-color: var(--border-dark);
     }
 
     .nav-btn {
       transition: background 0.12s ease, color 0.12s ease;
     }
     .nav-btn:hover {
-      background: #f1f5f9 !important;
-      color: #0f172a !important;
+      background: var(--surface-hover) !important;
+      color: var(--text) !important;
     }
 
     .btn-clean {
-      transition: background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      transition: background 0.14s ease, border-color 0.14s ease, filter 0.14s ease;
     }
     .btn-clean:hover:not(:disabled) {
-      filter: brightness(0.96);
+      filter: brightness(0.95);
     }
     .btn-clean:active:not(:disabled) {
       transform: translateY(0.5px);
     }
 
     .row-hover { transition: background 0.1s ease; }
-    .row-hover:hover { background: #f8fafc !important; }
+    .row-hover:hover { background: var(--surface-alt) !important; }
 
     .dot-grid {
       background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);

@@ -3,31 +3,33 @@
 //  Contains: Design Tokens, Seed Data, Config, Helpers, React globals
 // ═══════════════════════════════════════════════════════════════════
 
-// ─── DESIGN TOKENS (Restrained Clinical SaaS Palette) ────────────
+// ─── DESIGN TOKENS (Theme-Aware CSS Variables) ────────────────────
 var C = {
-  teal:        "#0f766e",
+  teal:        "var(--teal)",
   tealMid:     "#0d9488",
-  tealLight:   "#f0fdfa",
-  tealFaint:   "#f0fdfa",
+  tealLight:   "var(--teal-soft)",
+  tealFaint:   "var(--teal-soft)",
   navy:        "#0f172a",
   navyMid:     "#334155",
-  accent:      "#b45309",
-  accentLight: "#fffbeb",
-  red:         "#be123c",
-  redLight:    "#fff1f2",
-  blue:        "#1d4ed8",
-  blueLight:   "#eff6ff",
-  purple:      "#6d28d9",
-  purpleLight: "#f5f3ff",
-  bg:          "#f7f8fa",
-  card:        "#ffffff",
-  border:      "#e5e7eb",
-  borderDark:  "#d1d5db",
-  text:        "#0f172a",
-  textMid:     "#475569",
-  textLight:   "#64748b",
-  sidebar:     "#ffffff",
-  sidebarHov:  "#f1f5f9",
+  accent:      "#d97706",
+  accentLight: "rgba(217, 119, 6, 0.12)",
+  red:         "#e11d48",
+  redLight:    "rgba(225, 29, 72, 0.12)",
+  blue:        "#2563eb",
+  blueLight:   "rgba(37, 99, 235, 0.12)",
+  purple:      "#7c3aed",
+  purpleLight: "rgba(124, 58, 237, 0.12)",
+  bg:          "var(--bg)",
+  card:        "var(--surface)",
+  surfaceAlt:  "var(--surface-alt)",
+  border:      "var(--border)",
+  borderDark:  "var(--border-dark)",
+  divider:     "var(--divider)",
+  text:        "var(--text)",
+  textMid:     "var(--text-mid)",
+  textLight:   "var(--text-light)",
+  sidebar:     "var(--surface)",
+  sidebarHov:  "var(--surface-hover)",
 };
 
 // ─── USERS (with passwords) ───────────────────────────────────────
@@ -148,10 +150,26 @@ function patientById(id) { return PATIENTS.find(function(p){ return p.id === id;
 function userById(id)    { return USERS.find(function(u){ return u.id === id; }); }
 
 function getCurrency() {
-  try {
-    var clinic = JSON.parse(localStorage.getItem('claramed_clinic') || '{}');
-    return clinic.currency || "USD";
-  } catch(e) { return "USD"; }
+  var saved = localStorage.getItem('claramed_currency');
+  if (saved) return saved;
+  return "USD";
+}
+
+function setCurrency(curr) {
+  localStorage.setItem('claramed_currency', curr);
+  window.dispatchEvent(new Event('claramed:prefs'));
+}
+
+function getTheme() {
+  return localStorage.getItem('claramed_theme') || 'light';
+}
+
+function toggleTheme() {
+  var next = getTheme() === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('claramed_theme', next);
+  document.documentElement.setAttribute('data-theme', next);
+  window.dispatchEvent(new Event('claramed:prefs'));
+  return next;
 }
 
 function formatMoney(amount) {

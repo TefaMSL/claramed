@@ -83,7 +83,7 @@ function AppointmentsPage(props) {
 
   var inputStyle = {
     width: "100%", height: 38, padding: "0 12px", borderRadius: 8,
-    border: "1px solid #d1d5db", fontSize: 13.5, background: "#ffffff", color: C.text
+    border: "1px solid " + C.borderDark, fontSize: 13.5, background: C.card, color: C.text
   };
 
   return h('div', { className: "fade-in" },
@@ -109,7 +109,7 @@ function AppointmentsPage(props) {
     h('div', { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 16, flexWrap: "wrap" } },
       h('div', {
         style: {
-          display: "inline-flex", gap: 2, padding: 3, background: "#eef2f6",
+          display: "inline-flex", gap: 2, padding: 3, background: "var(--seg-bg)",
           borderRadius: 9, border: "1px solid " + C.border, flexWrap: "wrap"
         }
       },
@@ -122,9 +122,9 @@ function AppointmentsPage(props) {
             style: {
               padding: "6px 12px", borderRadius: 7, fontSize: 12.5, fontWeight: active ? 600 : 500,
               cursor: "pointer", border: "none",
-              background: active ? "#ffffff" : "transparent",
-              color:      active ? C.text    : C.textMid,
-              boxShadow:  active ? "0 1px 2px rgba(15, 23, 42, 0.08)" : "none"
+              background: active ? C.card : "transparent",
+              color:      active ? C.text : C.textMid,
+              boxShadow:  active ? "0 1px 2px rgba(15, 23, 42, 0.12)" : "none"
             }
           }, tab.label);
         })
@@ -138,14 +138,14 @@ function AppointmentsPage(props) {
           h('input', {
             type: "date", value: date,
             onChange: function(e){ setDate(e.target.value); setViewMode("day"); },
-            style: { height: 32, padding: "0 10px", borderRadius: 7, border: "1px solid " + C.borderDark, fontSize: 12.5, color: C.text, background: "#fff" }
+            style: { height: 32, padding: "0 10px", borderRadius: 7, border: "1px solid " + C.borderDark, fontSize: 12.5, color: C.text, background: C.card }
           })
         ) : null,
 
         h('select', {
           value: docFilter,
           onChange: function(e){ setDocFilter(e.target.value); },
-          style: { height: 32, padding: "0 10px", borderRadius: 7, border: "1px solid " + C.borderDark, fontSize: 12.5, background: "#fff", color: C.text, fontWeight: 500 }
+          style: { height: 32, padding: "0 10px", borderRadius: 7, border: "1px solid " + C.borderDark, fontSize: 12.5, background: C.card, color: C.text, fontWeight: 500 }
         },
           h('option', { value: "all" }, isAr ? "كل الأطباء" : "All Doctors"),
           doctors.map(function(u){ return h('option', { key: u.id, value: u.id }, u.name); })
@@ -154,7 +154,7 @@ function AppointmentsPage(props) {
         h('select', {
           value: stFilter,
           onChange: function(e){ setStFilter(e.target.value); },
-          style: { height: 32, padding: "0 10px", borderRadius: 7, border: "1px solid " + C.borderDark, fontSize: 12.5, background: "#fff", color: C.text, fontWeight: 500 }
+          style: { height: 32, padding: "0 10px", borderRadius: 7, border: "1px solid " + C.borderDark, fontSize: 12.5, background: C.card, color: C.text, fontWeight: 500 }
         },
           h('option', { value: "all" },       isAr ? "كل الحالات" : "All Statuses"),
           h('option', { value: "confirmed" }, isAr ? "مؤكد"       : "Confirmed"),
@@ -169,9 +169,9 @@ function AppointmentsPage(props) {
     h(Card, { style: { overflow: "hidden" } },
       h('div', {
         style: {
-          padding: "10px 20px", borderBottom: "1px solid " + C.border, background: "#f8fafc",
+          padding: "10px 20px", borderBottom: "1px solid " + C.border, background: C.surfaceAlt,
           display: "grid", gridTemplateColumns: "105px 64px 1.8fr 1.5fr 1fr 112px 84px",
-          gap: 12, alignItems: "center", fontSize: 11, fontWeight: 600, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.04em"
+          gap: 12, alignItems: "center", fontSize: 11, fontWeight: 600, color: C.textLight, textTransform: "uppercase", letterSpacing: "0.04em"
         }
       },
         h('div', null, t("date")),
@@ -191,7 +191,7 @@ function AppointmentsPage(props) {
               key: a.id,
               className: "row-hover",
               style: {
-                padding: "11px 20px", borderBottom: "1px solid #f1f5f9",
+                padding: "11px 20px", borderBottom: "1px solid " + C.divider,
                 display: "grid", gridTemplateColumns: "105px 64px 1.8fr 1.5fr 1fr 112px 84px",
                 gap: 12, alignItems: "center", fontSize: 13
               }
@@ -206,7 +206,7 @@ function AppointmentsPage(props) {
             );
           }),
       filtered.length > 80 ? h('div', {
-        style: { padding: "11px 20px", textAlign: "center", fontSize: 12.5, color: C.textLight, background: "#f8fafc" }
+        style: { padding: "11px 20px", textAlign: "center", fontSize: 12.5, color: C.textLight, background: C.surfaceAlt }
       }, (isAr ? "يتم عرض أول 80 من أصل " : "Showing first 80 of ") + filtered.length + (isAr ? " موعد — استخدم تبويبات الشهور للتصفية" : " appointments — select a month tab to filter")) : null
     ),
 
@@ -219,7 +219,7 @@ function AppointmentsPage(props) {
     },
       h('div', {
         className: "fade-in",
-        style: { background: "#fff", borderRadius: 12, border: "1px solid " + C.border, padding: 24, width: "100%", maxWidth: 420, boxShadow: "0 20px 50px rgba(15, 23, 42, 0.2)" }
+        style: { background: C.card, borderRadius: 12, border: "1px solid " + C.border, padding: 24, width: "100%", maxWidth: 420, boxShadow: "0 20px 50px rgba(15, 23, 42, 0.35)" }
       },
         h('div', { style: { fontSize: 17, fontWeight: 700, color: C.text, marginBottom: 16 } }, isAr ? "حجز موعد جديد" : "New Appointment"),
         h('div', { style: { display: "flex", flexDirection: "column", gap: 11 } },

@@ -27,7 +27,9 @@ var ICON_PATHS = {
   chevronRight:'<polyline points="9 18 15 12 9 6"/>',
   eye:         '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
   eyeOff:      '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>',
-  building:    '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/>'
+  building:    '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/>',
+  sun:         '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+  moon:        '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
 };
 
 function Icon(props) {
@@ -117,7 +119,7 @@ function KPI(props) {
     (trend || sub) ? h('div', { style: { display: "flex", alignItems: "center", gap: 8, marginTop: 10, fontSize: 12 } },
       trend ? h('span', {
         style: {
-          background: "#f0fdfa", color: C.teal, fontWeight: 600,
+          background: C.tealLight, color: C.teal, fontWeight: 600,
           padding: "2px 7px", borderRadius: 5, fontSize: 11.5
         }
       }, trend) : null,
@@ -159,7 +161,7 @@ function Btn(props) {
 
   var variantStyles = {
     primary:   { background: C.teal,       color: "#ffffff", border: "1px solid " + C.teal },
-    secondary: { background: "#ffffff",    color: C.text,    border: "1px solid " + C.borderDark },
+    secondary: { background: C.card,       color: C.text,    border: "1px solid " + C.borderDark },
     danger:    { background: "#be123c",    color: "#ffffff", border: "1px solid #be123c" },
     ghost:     { background: "transparent",color: C.teal,    border: "1px solid transparent" },
   };
@@ -195,7 +197,7 @@ function Sidebar(props) {
 
   var sidebarStyle = {
     width: 240,
-    background: "#ffffff",
+    background: C.sidebar,
     height: "100vh",
     display: "flex",
     flexDirection: "column",
@@ -234,13 +236,13 @@ function Sidebar(props) {
         style: {
           display: "flex", alignItems: "center", gap: 9,
           padding: "8px 10px", borderRadius: 8,
-          background: "#f8fafc", border: "1px solid " + C.border
+          background: C.surfaceAlt, border: "1px solid " + C.border
         }
       },
         h(Icon, { name: "building", size: 15, color: C.teal }),
         h('div', { style: { minWidth: 0, flex: 1 } },
           h('div', { style: { fontSize: 12, fontWeight: 600, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, clinicInfo.name),
-          h('div', { style: { fontSize: 10.5, color: C.textLight } }, (clinicInfo.currency || "USD") + " · " + (clinicInfo.plan || "Pro"))
+          h('div', { style: { fontSize: 10.5, color: C.textLight } }, getCurrency() + " · " + (clinicInfo.plan || "Pro"))
         )
       )
     ) : null,
@@ -266,8 +268,8 @@ function Sidebar(props) {
             width: "100%", display: "flex", alignItems: "center", gap: 10,
             padding: "8px 10px", borderRadius: 8, marginBottom: 2,
             border: "none", cursor: "pointer",
-            background: isActive ? "#f0fdfa" : "transparent",
-            color:      isActive ? C.teal    : C.textMid,
+            background: isActive ? C.tealLight : "transparent",
+            color:      isActive ? C.teal      : C.textMid,
             fontWeight: isActive ? 600       : 500,
             fontSize:   13.5,
             textAlign:  isRtl ? "right" : "left",
@@ -295,28 +297,60 @@ function Sidebar(props) {
           h('div', { style: { color: C.textLight, fontSize: 11.5 } }, t(user.role))
         )
       ),
-      h('div', { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 } },
+      // Controls Row: Language + Theme (Light/Dark) + Currency (Default USD)
+      h('div', { style: { display: "flex", gap: 6, marginBottom: 6 } },
         h('button', {
           className: "nav-btn",
+          title: isRtl ? "Switch to English" : "التبديل للعربية",
           onClick: function() { setLanguage(isRtl ? 'en' : 'ar'); },
           style: {
-            padding: "6px 8px", borderRadius: 7,
-            background: "#f8fafc", border: "1px solid " + C.border,
-            color: C.textMid, cursor: "pointer", fontSize: 12, fontWeight: 500,
+            flex: 1, height: 32, padding: "0 8px", borderRadius: 7,
+            background: C.surfaceAlt, border: "1px solid " + C.border,
+            color: C.textMid, cursor: "pointer", fontSize: 12, fontWeight: 600,
             display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 5
           }
         }, h(Icon, { name: "globe", size: 13, color: C.textLight }), t("changeLang")),
+
         h('button', {
           className: "nav-btn",
-          onClick: onLogout,
+          title: getTheme() === 'dark' ? (isRtl ? "الوضع النهاري" : "Light mode") : (isRtl ? "الوضع الليلي" : "Dark mode"),
+          onClick: function() { toggleTheme(); },
           style: {
-            padding: "6px 8px", borderRadius: 7,
-            background: "#f8fafc", border: "1px solid " + C.border,
-            color: C.textMid, cursor: "pointer", fontSize: 12, fontWeight: 500,
-            display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 5
+            width: 34, height: 32, padding: 0, borderRadius: 7, flexShrink: 0,
+            background: C.surfaceAlt, border: "1px solid " + C.border,
+            color: C.textMid, cursor: "pointer",
+            display: "inline-flex", alignItems: "center", justifyContent: "center"
           }
-        }, h(Icon, { name: "logout", size: 13, color: C.textLight }), t("signOut"))
-      )
+        }, h(Icon, { name: getTheme() === 'dark' ? "sun" : "moon", size: 14, color: C.teal })),
+
+        h('select', {
+          ariaLabel: "Currency",
+          title: isRtl ? "تغيير العملة" : "Switch currency",
+          value: getCurrency(),
+          onChange: function(e) { setCurrency(e.target.value); },
+          style: {
+            height: 32, padding: "0 6px", borderRadius: 7,
+            background: C.surfaceAlt, border: "1px solid " + C.border,
+            color: C.text, cursor: "pointer", fontSize: 11.5, fontWeight: 700
+          }
+        },
+          h('option', { value: "USD" }, "$ USD"),
+          h('option', { value: "EGP" }, "EGP"),
+          h('option', { value: "SAR" }, "SAR"),
+          h('option', { value: "AED" }, "AED"),
+          h('option', { value: "EUR" }, "€ EUR")
+        )
+      ),
+      h('button', {
+        className: "nav-btn",
+        onClick: onLogout,
+        style: {
+          width: "100%", height: 32, padding: "0 8px", borderRadius: 7,
+          background: C.surfaceAlt, border: "1px solid " + C.border,
+          color: C.textMid, cursor: "pointer", fontSize: 12, fontWeight: 500,
+          display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6
+        }
+      }, h(Icon, { name: "logout", size: 13, color: C.textLight }), t("signOut"))
     )
   );
 }
@@ -332,7 +366,7 @@ function TopBar(props) {
   return h('header', {
     style: {
       height: 58,
-      background: "rgba(255, 255, 255, 0.9)",
+      background: "var(--topbar-bg)",
       backdropFilter: "blur(8px)",
       borderBottom: "1px solid " + C.border,
       padding: "0 28px",
@@ -342,14 +376,14 @@ function TopBar(props) {
   },
     h('div', { style: { display: "flex", alignItems: "center", gap: 8, fontSize: 13.5 } },
       h('span', { style: { color: C.textLight, fontWeight: 500 } }, "ClaraMed"),
-      h('span', { style: { color: "#cbd5e1" } }, "/"),
+      h('span', { style: { color: C.borderDark } }, "/"),
       h('span', { style: { color: C.text, fontWeight: 600 } }, pageTitle)
     ),
     h('div', { style: { display: "flex", alignItems: "center", gap: 12 } },
       h('div', {
         style: {
           display: "inline-flex", alignItems: "center", gap: 6,
-          fontSize: 12.5, color: C.textMid, background: "#f8fafc",
+          fontSize: 12.5, color: C.textMid, background: C.surfaceAlt,
           border: "1px solid " + C.border, padding: "5px 10px", borderRadius: 7, fontWeight: 500
         }
       },

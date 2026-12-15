@@ -160,7 +160,7 @@ function ManagerDashboard(props) {
             var y = padT + plotH - (plotH * ratio);
             var tickVal = Math.round(chartMax * ratio);
             return h('g', { key: idx },
-              h('line', { x1: padL, y1: y, x2: svgW - padR, y2: y, stroke: "#e5e7eb", strokeDasharray: ratio === 0 ? "none" : "3 3" }),
+              h('line', { x1: padL, y1: y, x2: svgW - padR, y2: y, stroke: "var(--grid-line)", strokeDasharray: ratio === 0 ? "none" : "3 3" }),
               h('text', {
                 x: padL - 10, y: y + 4, textAnchor: "end",
                 fill: "#94a3b8", fontSize: "10.5", fontWeight: "500"
@@ -185,7 +185,7 @@ function ManagerDashboard(props) {
               onMouseEnter: function(){ setHoverIdx(i); },
               onMouseLeave: function(){ setHoverIdx(null); }
             },
-              isHov ? h('rect', { x: x - 8, y: padT, width: barW + 16, height: plotH, rx: 6, fill: "#f8fafc" }) : null,
+              isHov ? h('rect', { x: x - 8, y: padT, width: barW + 16, height: plotH, rx: 6, fill: "var(--surface-alt)" }) : null,
               confH > 0 ? h('rect', {
                 x: x, y: yConf, width: barW, height: confH, rx: 4,
                 fill: isHov ? "#3b82f6" : "#93c5fd"
@@ -220,7 +220,7 @@ function ManagerDashboard(props) {
                 h('div', { style: { display: "flex", alignItems: "center", gap: 10 } },
                   h('div', {
                     style: {
-                      width: 30, height: 30, borderRadius: "50%", background: "#f1f5f9",
+                      width: 30, height: 30, borderRadius: "50%", background: C.surfaceAlt,
                       color: C.text, border: "1px solid " + C.border,
                       display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 700
                     }
@@ -235,7 +235,7 @@ function ManagerDashboard(props) {
                   h('div', { className: "tabular", style: { fontSize: 11, color: C.teal, fontWeight: 600 } }, d.rate + "%")
                 )
               ),
-              h('div', { style: { background: "#f1f5f9", borderRadius: 999, height: 5, overflow: "hidden" } },
+              h('div', { style: { background: C.divider, borderRadius: 999, height: 5, overflow: "hidden" } },
                 h('div', { style: { background: i === 0 ? C.teal : "#3b82f6", width: d.rate + "%", height: "100%", borderRadius: 999 } })
               )
             );
@@ -280,9 +280,9 @@ function ManagerDashboard(props) {
         // Column headers
         h('div', {
           style: {
-            padding: "9px 20px", background: "#f8fafc", borderBottom: "1px solid " + C.border,
+            padding: "9px 20px", background: C.surfaceAlt, borderBottom: "1px solid " + C.border,
             display: "grid", gridTemplateColumns: "68px 1.6fr 1.3fr 105px 80px", gap: 12,
-            fontSize: 11, fontWeight: 600, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.04em"
+            fontSize: 11, fontWeight: 600, color: C.textLight, textTransform: "uppercase", letterSpacing: "0.04em"
           }
         },
           h('div', null, t("time")),
@@ -298,7 +298,7 @@ function ManagerDashboard(props) {
             key: a.id,
             className: "row-hover",
             style: {
-              padding: "11px 20px", borderBottom: "1px solid #f1f5f9",
+              padding: "11px 20px", borderBottom: "1px solid " + C.divider,
               display: "grid", gridTemplateColumns: "68px 1.6fr 1.3fr 105px 80px", gap: 12,
               alignItems: "center", fontSize: 13
             }
@@ -334,7 +334,7 @@ function ManagerDashboard(props) {
             key: idx,
             style: {
               display: "flex", justifyContent: "space-between", alignItems: "center",
-              padding: "8px 0", borderBottom: idx < typeList.length - 1 ? "1px solid #f1f5f9" : "none",
+              padding: "8px 0", borderBottom: idx < typeList.length - 1 ? "1px solid " + C.divider : "none",
               fontSize: 13
             }
           },
