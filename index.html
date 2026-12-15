@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClaraMed — Practice Management System</title>
+  <meta name="description" content="ClaraMed — Modern Medical Practice Management Software for clinics and hospitals." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'&gt;&lt;rect width='32' height='32' rx='8' fill='%230d6e5a'/&gt;&lt;text x='16' y='21' font-family='Arial, sans-serif' font-size='14' font-weight='bold' fill='white' text-anchor='middle'&gt;CM&lt;/text&gt;&lt;/svg&gt;">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    var initialLang = localStorage.getItem('claramed_lang') || 'en';
+    document.documentElement.dir = initialLang === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.lang = initialLang;
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif; background: #f4f7f9; }
+    #root { min-height: 100vh; }
+    input, select, textarea, button { font-family: inherit; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #0d6e5a; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #1a9b7a; }
+
+    /* Micro-animations for a lively but professional UI */
+    .fade-in { animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes fadeIn { 
+      from { opacity: 0; transform: translateY(6px); } 
+      to { opacity: 1; transform: translateY(0); } 
+    }
+    
+    .hover-card { transition: all 0.2s ease-out; }
+    .hover-card:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(0,0,0,0.05) !important; }
+    
+    .btn-anim { transition: all 0.15s ease-out; }
+    .btn-anim:active { transform: scale(0.97); }
+    
+    .nav-item { transition: all 0.2s ease-out; }
+    .nav-item:hover { transform: translateX(4px); background: rgba(255,255,255,0.13) !important; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- React 18 via CDN (requires internet on first load) -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+
+  <!-- ClaraMed Modules (order matters) -->
+  <script src="js/data.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/login.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/appointments.js"></script>
+  <script src="js/patients.js"></script>
+  <script src="js/reports.js"></script>
+  <script src="js/users.js"></script>
+  <script src="js/subscription.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
