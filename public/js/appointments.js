@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════
-//  ClaraMed — Appointments Page (4-Month Outlook + Filters + Modal)
+//  ClaraMed — Appointments Page (Editorial 4-Month Schedule)
 // ═══════════════════════════════════════════════════════════════════
 
 function AppointmentsPage(props) {
@@ -77,94 +77,101 @@ function AppointmentsPage(props) {
       if (props.onReload) props.onReload();
     })
     .catch(function(err) {
-      showToast("⚠ " + (err.error || t("bookFailed")));
+      showToast("Error: " + (err.error || t("bookFailed")));
     });
   }
 
   var inputStyle = {
-    width: "100%", padding: "10px 12px", borderRadius: 10,
-    border: "1.5px solid " + C.border, fontSize: 13.5,
-    boxSizing: "border-box", outline: "none", background: "#f8fafc"
+    width: "100%", height: 38, padding: "0 12px", borderRadius: 8,
+    border: "1px solid #d1d5db", fontSize: 13.5, background: "#ffffff", color: C.text
   };
 
   return h('div', { className: "fade-in" },
     toast ? h('div', {
       style: {
-        background: toast.indexOf("✓") === 0 ? C.tealLight : C.redLight,
-        color:      toast.indexOf("✓") === 0 ? C.teal      : C.red,
-        border: "1px solid " + (toast.indexOf("✓") === 0 ? C.teal + "33" : "#fecaca"),
-        borderRadius: 12, padding: "12px 18px", marginBottom: 16, fontWeight: 700,
+        background: toast.indexOf("Error") === 0 ? "#fff1f2" : "#ecfdf5",
+        color:      toast.indexOf("Error") === 0 ? "#be123c" : "#047857",
+        border: "1px solid " + (toast.indexOf("Error") === 0 ? "#fecdd3" : "#a7f3d0"),
+        borderRadius: 8, padding: "10px 14px", marginBottom: 16, fontWeight: 600, fontSize: 13
       }
     }, toast) : null,
 
     h(PageHeader, {
       title:  t("appointments"),
       sub:    filtered.length + (isAr ? " موعد · إجمالي " : " appointments · Total ") + formatMoney(totalFees),
-      action: h(Btn, { onClick: function(){ setShowModal(true); } }, "+ " + (isAr ? "حجز موعد جديد" : "New Appointment")),
+      action: h(Btn, { onClick: function(){ setShowModal(true); } },
+        h(Icon, { name: "plus", size: 14, color: "#fff" }),
+        isAr ? "حجز موعد جديد" : "New Appointment"
+      ),
     }),
 
-    // Month Outlook Tabs
-    h('div', { style: { display: "flex", gap: 8, marginBottom: 16, flexWrap: "wrap", alignItems: "center" } },
-      monthTabs.map(function(tab) {
-        var active = viewMode === tab.id;
-        return h('button', {
-          key: tab.id,
-          type: "button",
-          className: "btn-anim",
-          onClick: function(){ setViewMode(tab.id); },
-          style: {
-            padding: "8px 14px", borderRadius: 999, fontSize: 12.5, fontWeight: 700, cursor: "pointer",
-            background: active ? C.navy : "#fff",
-            color:      active ? "#fff" : C.textMid,
-            border:     "1px solid " + (active ? C.navy : C.border),
-            boxShadow:  active ? "0 4px 12px rgba(7, 30, 46, 0.18)" : "none"
-          }
-        }, tab.label);
-      })
-    ),
-
-    // Filter Bar
-    h('div', { style: { display: "flex", gap: 10, marginBottom: 18, alignItems: "center", flexWrap: "wrap" } },
-      viewMode === "day" ? h(Fragment, null,
-        h(Btn, { variant: "secondary", size: "sm", onClick: function(){ shiftDay(-1); } }, "◀"),
-        h(Btn, { variant: "secondary", size: "sm", onClick: function(){ setDate(TODAY_STR); } }, isAr ? "اليوم" : "Today"),
-        h(Btn, { variant: "secondary", size: "sm", onClick: function(){ shiftDay(1); } }, "▶"),
-        h('input', {
-          type: "date", value: date,
-          onChange: function(e){ setDate(e.target.value); setViewMode("day"); },
-          style: { padding: "7px 12px", borderRadius: 10, border: "1px solid " + C.border, fontSize: 13, color: C.text, background: "#fff" }
-        })
-      ) : null,
-
-      h('select', {
-        value: docFilter,
-        onChange: function(e){ setDocFilter(e.target.value); },
-        style: { padding: "8px 14px", borderRadius: 10, border: "1px solid " + C.border, fontSize: 13, background: "#fff", color: C.text, fontWeight: 600 }
+    // Segmented Month Bar + Dropdown Filters
+    h('div', { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 16, flexWrap: "wrap" } },
+      h('div', {
+        style: {
+          display: "inline-flex", gap: 2, padding: 3, background: "#eef2f6",
+          borderRadius: 9, border: "1px solid " + C.border, flexWrap: "wrap"
+        }
       },
-        h('option', { value: "all" }, isAr ? "كل الأطباء" : "All Doctors"),
-        doctors.map(function(u){ return h('option', { key: u.id, value: u.id }, u.name); })
+        monthTabs.map(function(tab) {
+          var active = viewMode === tab.id;
+          return h('button', {
+            key: tab.id,
+            type: "button",
+            onClick: function(){ setViewMode(tab.id); },
+            style: {
+              padding: "6px 12px", borderRadius: 7, fontSize: 12.5, fontWeight: active ? 600 : 500,
+              cursor: "pointer", border: "none",
+              background: active ? "#ffffff" : "transparent",
+              color:      active ? C.text    : C.textMid,
+              boxShadow:  active ? "0 1px 2px rgba(15, 23, 42, 0.08)" : "none"
+            }
+          }, tab.label);
+        })
       ),
 
-      h('select', {
-        value: stFilter,
-        onChange: function(e){ setStFilter(e.target.value); },
-        style: { padding: "8px 14px", borderRadius: 10, border: "1px solid " + C.border, fontSize: 13, background: "#fff", color: C.text, fontWeight: 600 }
-      },
-        h('option', { value: "all" },       isAr ? "كل الحالات" : "All Statuses"),
-        h('option', { value: "confirmed" }, isAr ? "مؤكد"       : "Confirmed"),
-        h('option', { value: "waiting" },   isAr ? "في الانتظار": "Waiting"),
-        h('option', { value: "done" },      isAr ? "مكتمل"      : "Completed"),
-        h('option', { value: "noshow" },    isAr ? "غياب"       : "No-show")
+      h('div', { style: { display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" } },
+        viewMode === "day" ? h(Fragment, null,
+          h(Btn, { variant: "secondary", size: "sm", onClick: function(){ shiftDay(-1); } }, h(Icon, { name: "chevronLeft", size: 14 })),
+          h(Btn, { variant: "secondary", size: "sm", onClick: function(){ setDate(TODAY_STR); } }, isAr ? "اليوم" : "Today"),
+          h(Btn, { variant: "secondary", size: "sm", onClick: function(){ shiftDay(1); } }, h(Icon, { name: "chevronRight", size: 14 })),
+          h('input', {
+            type: "date", value: date,
+            onChange: function(e){ setDate(e.target.value); setViewMode("day"); },
+            style: { height: 32, padding: "0 10px", borderRadius: 7, border: "1px solid " + C.borderDark, fontSize: 12.5, color: C.text, background: "#fff" }
+          })
+        ) : null,
+
+        h('select', {
+          value: docFilter,
+          onChange: function(e){ setDocFilter(e.target.value); },
+          style: { height: 32, padding: "0 10px", borderRadius: 7, border: "1px solid " + C.borderDark, fontSize: 12.5, background: "#fff", color: C.text, fontWeight: 500 }
+        },
+          h('option', { value: "all" }, isAr ? "كل الأطباء" : "All Doctors"),
+          doctors.map(function(u){ return h('option', { key: u.id, value: u.id }, u.name); })
+        ),
+
+        h('select', {
+          value: stFilter,
+          onChange: function(e){ setStFilter(e.target.value); },
+          style: { height: 32, padding: "0 10px", borderRadius: 7, border: "1px solid " + C.borderDark, fontSize: 12.5, background: "#fff", color: C.text, fontWeight: 500 }
+        },
+          h('option', { value: "all" },       isAr ? "كل الحالات" : "All Statuses"),
+          h('option', { value: "confirmed" }, isAr ? "مؤكد"       : "Confirmed"),
+          h('option', { value: "waiting" },   isAr ? "في الانتظار": "Waiting"),
+          h('option', { value: "done" },      isAr ? "مكتمل"      : "Completed"),
+          h('option', { value: "noshow" },    isAr ? "غياب"       : "No-show")
+        )
       )
     ),
 
-    // Appointments Table
+    // Clean Data Table
     h(Card, { style: { overflow: "hidden" } },
       h('div', {
         style: {
-          padding: "13px 20px", borderBottom: "1px solid " + C.border, background: "#f8fafc",
-          display: "grid", gridTemplateColumns: "110px 72px 1.8fr 1.5fr 1fr 115px 80px",
-          gap: 12, alignItems: "center", fontSize: 11, fontWeight: 800, color: C.textLight, textTransform: "uppercase", letterSpacing: "0.5px"
+          padding: "10px 20px", borderBottom: "1px solid " + C.border, background: "#f8fafc",
+          display: "grid", gridTemplateColumns: "105px 64px 1.8fr 1.5fr 1fr 112px 84px",
+          gap: 12, alignItems: "center", fontSize: 11, fontWeight: 600, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.04em"
         }
       },
         h('div', null, t("date")),
@@ -176,46 +183,46 @@ function AppointmentsPage(props) {
         h('div', { style: { textAlign: isAr ? "left" : "right" } }, t("fee"))
       ),
       filtered.length === 0
-        ? h('div', { style: { padding: 40, textAlign: "center", color: C.textLight, fontWeight: 600 } }, t("noAppts"))
+        ? h('div', { style: { padding: 40, textAlign: "center", color: C.textLight } }, t("noAppts"))
         : filtered.slice(0, 80).map(function(a) {
             var pat = patientById(a.patientId) || { name: "Patient #" + a.patientId };
             var doc = userById(a.doctorId) || { name: "" };
             return h('div', {
               key: a.id,
-              className: "table-row-hover",
+              className: "row-hover",
               style: {
-                padding: "13px 20px", borderBottom: "1px solid " + C.bg,
-                display: "grid", gridTemplateColumns: "110px 72px 1.8fr 1.5fr 1fr 115px 80px",
-                gap: 12, alignItems: "center", fontSize: 13.5
+                padding: "11px 20px", borderBottom: "1px solid #f1f5f9",
+                display: "grid", gridTemplateColumns: "105px 64px 1.8fr 1.5fr 1fr 112px 84px",
+                gap: 12, alignItems: "center", fontSize: 13
               }
             },
-              h('div', { className: "tabular", style: { fontWeight: 700, color: C.textMid, fontSize: 12.5 } }, a.date),
-              h('div', { className: "tabular", style: { background: C.tealLight, color: C.teal, borderRadius: 8, padding: "4px 8px", fontWeight: 800, fontSize: 12, textAlign: "center" } }, a.time),
-              h('div', { style: { fontWeight: 700, color: C.text } }, pat.name),
-              h('div', { style: { color: C.textMid, fontSize: 13 } }, doc.name),
-              h('div', { style: { color: C.textLight, fontSize: 12.5, fontWeight: 600 } }, a.type),
+              h('div', { className: "tabular", style: { color: C.textMid, fontWeight: 500 } }, a.date),
+              h('div', { className: "tabular", style: { fontWeight: 600, color: C.text } }, a.time),
+              h('div', { style: { fontWeight: 600, color: C.text } }, pat.name),
+              h('div', { style: { color: C.textMid } }, doc.name),
+              h('div', { style: { color: C.textLight, fontSize: 12.5 } }, a.type),
               h('div', null, h(Badge, { status: a.status })),
-              h('div', { className: "tabular", style: { fontWeight: 800, color: C.teal, textAlign: isAr ? "left" : "right" } }, formatMoney(a.fee))
+              h('div', { className: "tabular", style: { fontWeight: 600, color: C.text, textAlign: isAr ? "left" : "right" } }, formatMoney(a.fee))
             );
           }),
       filtered.length > 80 ? h('div', {
-        style: { padding: "12px 20px", textAlign: "center", fontSize: 12.5, color: C.textLight, background: "#f8fafc", fontWeight: 600 }
-      }, (isAr ? "يتم عرض أول 80 من أصل " : "Showing first 80 of ") + filtered.length + (isAr ? " موعد — استخدم فلاتر الشهور للتصفية" : " appointments — use month tabs to filter")) : null
+        style: { padding: "11px 20px", textAlign: "center", fontSize: 12.5, color: C.textLight, background: "#f8fafc" }
+      }, (isAr ? "يتم عرض أول 80 من أصل " : "Showing first 80 of ") + filtered.length + (isAr ? " موعد — استخدم تبويبات الشهور للتصفية" : " appointments — select a month tab to filter")) : null
     ),
 
-    // New Appointment Modal
+    // Modal
     showModal ? h('div', {
       style: {
-        position: "fixed", inset: 0, background: "rgba(7, 30, 46, 0.55)", backdropFilter: "blur(4px)",
+        position: "fixed", inset: 0, background: "rgba(15, 23, 42, 0.45)", backdropFilter: "blur(3px)",
         display: "flex", alignItems: "center", justifyContent: "center", zIndex: 999, padding: 20
       }
     },
       h('div', {
         className: "fade-in",
-        style: { background: "#fff", borderRadius: 18, padding: 28, width: "100%", maxWidth: 440, boxShadow: "0 24px 60px rgba(0,0,0,0.25)" }
+        style: { background: "#fff", borderRadius: 12, border: "1px solid " + C.border, padding: 24, width: "100%", maxWidth: 420, boxShadow: "0 20px 50px rgba(15, 23, 42, 0.2)" }
       },
-        h('div', { style: { fontSize: 19, fontWeight: 800, color: C.text, marginBottom: 18 } }, isAr ? "حجز موعد جديد" : "Book New Appointment"),
-        h('div', { style: { display: "flex", flexDirection: "column", gap: 12 } },
+        h('div', { style: { fontSize: 17, fontWeight: 700, color: C.text, marginBottom: 16 } }, isAr ? "حجز موعد جديد" : "New Appointment"),
+        h('div', { style: { display: "flex", flexDirection: "column", gap: 11 } },
           h('input', { placeholder: isAr ? "اسم المريض..." : "Patient name...", value: form.patient, onChange: function(e){ setForm(Object.assign({}, form, { patient: e.target.value })); }, style: inputStyle }),
           h('select', { value: form.doctorId, onChange: function(e){ setForm(Object.assign({}, form, { doctorId: e.target.value })); }, style: inputStyle },
             doctors.map(function(d){ return h('option', { key: d.id, value: d.id }, d.name); })
@@ -234,7 +241,7 @@ function AppointmentsPage(props) {
             h('input', { type: "number", placeholder: "Fee", value: form.fee, onChange: function(e){ setForm(Object.assign({}, form, { fee: e.target.value })); }, style: inputStyle })
           )
         ),
-        h('div', { style: { display: "flex", justifyContent: "flex-end", gap: 10, marginTop: 22 } },
+        h('div', { style: { display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 20 } },
           h(Btn, { variant: "secondary", onClick: function(){ setShowModal(false); } }, t("cancel")),
           h(Btn, { onClick: book }, isAr ? "تأكيد الحجز" : "Confirm Booking")
         )

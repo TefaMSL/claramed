@@ -3,31 +3,31 @@
 //  Contains: Design Tokens, Seed Data, Config, Helpers, React globals
 // ═══════════════════════════════════════════════════════════════════
 
-// ─── DESIGN TOKENS ───────────────────────────────────────────────
+// ─── DESIGN TOKENS (Restrained Clinical SaaS Palette) ────────────
 var C = {
-  teal:        "#0b7a64",
-  tealMid:     "#14b89a",
-  tealLight:   "#e6f7f3",
-  tealFaint:   "#f2fbf9",
-  navy:        "#071e2e",
-  navyMid:     "#133b56",
-  accent:      "#f59e0b",
+  teal:        "#0f766e",
+  tealMid:     "#0d9488",
+  tealLight:   "#f0fdfa",
+  tealFaint:   "#f0fdfa",
+  navy:        "#0f172a",
+  navyMid:     "#334155",
+  accent:      "#b45309",
   accentLight: "#fffbeb",
-  red:         "#ef4444",
-  redLight:    "#fef2f2",
-  blue:        "#2563eb",
+  red:         "#be123c",
+  redLight:    "#fff1f2",
+  blue:        "#1d4ed8",
   blueLight:   "#eff6ff",
-  purple:      "#7c3aed",
+  purple:      "#6d28d9",
   purpleLight: "#f5f3ff",
-  bg:          "#f1f5f9",
+  bg:          "#f7f8fa",
   card:        "#ffffff",
-  border:      "#e2e8f0",
-  borderDark:  "#cbd5e1",
+  border:      "#e5e7eb",
+  borderDark:  "#d1d5db",
   text:        "#0f172a",
   textMid:     "#475569",
   textLight:   "#64748b",
-  sidebar:     "#071e2e",
-  sidebarHov:  "#0e2f46",
+  sidebar:     "#ffffff",
+  sidebarHov:  "#f1f5f9",
 };
 
 // ─── USERS (with passwords) ───────────────────────────────────────
@@ -131,15 +131,15 @@ var ROLE_NAV = {
 };
 
 var NAV_META = {
-  "dashboard":     { icon:"⊞", label: function() { return t("dashboard"); }     },
-  "appointments":  { icon:"📅", label: function() { return t("appointments"); }  },
-  "patients":      { icon:"👥", label: function() { return t("patients"); }       },
-  "reports":       { icon:"📊", label: function() { return t("reports"); }        },
-  "users":         { icon:"🔑", label: function() { return t("users"); } },
-  "subscription":  { icon:"💳", label: function() { return t("subscription"); }   },
-  "my-patients":   { icon:"🩺", label: function() { return t("myPatients"); }    },
-  "prescriptions": { icon:"💊", label: function() { return t("prescriptions"); }  },
-  "settings":      { icon:"⚙",  label: function() { return t("settings"); }       },
+  "dashboard":     { icon:"dashboard",   label: function() { return t("dashboard"); }     },
+  "appointments":  { icon:"calendar",    label: function() { return t("appointments"); }  },
+  "patients":      { icon:"users",       label: function() { return t("patients"); }       },
+  "reports":       { icon:"chart",       label: function() { return t("reports"); }        },
+  "users":         { icon:"shield",      label: function() { return t("users"); } },
+  "subscription":  { icon:"creditCard",  label: function() { return t("subscription"); }   },
+  "my-patients":   { icon:"stethoscope", label: function() { return t("myPatients"); }    },
+  "prescriptions": { icon:"pill",        label: function() { return t("prescriptions"); }  },
+  "settings":      { icon:"settings",    label: function() { return t("settings"); }       },
 };
 
 // ─── HELPERS ─────────────────────────────────────────────────────

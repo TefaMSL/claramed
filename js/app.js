@@ -164,33 +164,34 @@ function App() {
   var sidebarActiveKey = active === "patientfile" ? (user.role === "doctor" ? "my-patients" : "patients") : active;
 
   var isRtl = (localStorage.getItem('claramed_lang') || 'en') === 'ar';
-  var mainContainerStyle = {
-    flex: 1, padding: "28px 34px",
-    boxSizing: "border-box", maxWidth: "calc(100vw - 252px)"
+  var wrapperStyle = {
+    flex: 1,
+    minHeight: "100vh",
+    display: "flex",
+    flexDirection: "column",
+    maxWidth: "calc(100vw - 240px)"
   };
-  if (isRtl) {
-    mainContainerStyle.marginRight = 252;
-  } else {
-    mainContainerStyle.marginLeft = 252;
-  }
+  if (isRtl) wrapperStyle.marginRight = 240;
+  else wrapperStyle.marginLeft = 240;
 
   return h('div', {
-    style: { display: "flex", fontFamily: isRtl ? "'Cairo', sans-serif" : "'Plus Jakarta Sans',system-ui,sans-serif", background: "transparent", minHeight: "100vh" }
+    style: { display: "flex", fontFamily: isRtl ? "'Cairo', sans-serif" : "'Inter', -apple-system, sans-serif", background: C.bg, minHeight: "100vh" }
   },
-    // Sidebar
     h(Sidebar, {
       user:      user,
       active:    sidebarActiveKey,
       setActive: setActive,
       onLogout:  handleLogout,
     }),
-    // Main Content Area
-    h('main', {
-      key: active,
-      className: "fade-in",
-      style: mainContainerStyle
-    },
-      renderPage()
+    h('div', { style: wrapperStyle },
+      h(TopBar, { active: sidebarActiveKey, setActive: setActive }),
+      h('main', {
+        key: active,
+        className: "fade-in",
+        style: { padding: "24px 28px 40px", maxWidth: 1360, width: "100%" }
+      },
+        renderPage()
+      )
     )
   );
 }

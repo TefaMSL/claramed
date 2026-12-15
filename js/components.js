@@ -1,120 +1,136 @@
 // ═══════════════════════════════════════════════════════════════════
-//  ClaraMed — Reusable UI Components (Upgraded Modern Medical SaaS)
-//  Badge, KPI, Card, PageHeader, Btn, Sidebar
+//  ClaraMed — UI Component System (Editorial Clinical SaaS)
+//  Icon, BrandMark, Badge, KPI, Card, PageHeader, Btn, Sidebar, TopBar
 // ═══════════════════════════════════════════════════════════════════
+
+// ─── CRISP INLINE SVG ICON SYSTEM (Lucide-style, 1.75px stroke) ──
+var ICON_PATHS = {
+  dashboard:   '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+  calendar:    '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+  users:       '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  chart:       '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+  shield:      '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  creditCard:  '<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>',
+  stethoscope: '<path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6 6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6 6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/>',
+  pill:        '<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/>',
+  settings:    '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+  search:      '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+  plus:        '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+  logout:      '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+  globe:       '<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+  dollar:      '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+  checkCircle: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+  clock:       '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  activity:    '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+  arrowRight:  '<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>',
+  chevronLeft: '<polyline points="15 18 9 12 15 6"/>',
+  chevronRight:'<polyline points="9 18 15 12 9 6"/>',
+  eye:         '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+  eyeOff:      '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>',
+  building:    '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/>'
+};
+
+function Icon(props) {
+  var name  = props.name || "activity";
+  var size  = props.size || 16;
+  var color = props.color || "currentColor";
+  var path  = ICON_PATHS[name] || ICON_PATHS.activity;
+  return h('svg', {
+    width: size, height: size, viewBox: "0 0 24 24",
+    fill: "none", stroke: color, strokeWidth: "1.8",
+    strokeLinecap: "round", strokeLinejoin: "round",
+    style: Object.assign({ flexShrink: 0, display: "inline-block", verticalAlign: "middle" }, props.style || {}),
+    dangerouslySetInnerHTML: { __html: path }
+  });
+}
+
+function BrandMark(props) {
+  var size = props.size || 32;
+  return h('div', {
+    style: {
+      width: size, height: size, borderRadius: Math.round(size * 0.26),
+      background: C.teal,
+      display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0
+    }
+  },
+    h('svg', { width: Math.round(size * 0.56), height: Math.round(size * 0.56), viewBox: "0 0 24 24", fill: "none", stroke: "#ffffff", strokeWidth: "2.8", strokeLinecap: "round" },
+      h('line', { x1: "12", y1: "5", x2: "12", y2: "19" }),
+      h('line', { x1: "5", y1: "12", x2: "19", y2: "12" })
+    )
+  );
+}
 
 // ─── BADGE ───────────────────────────────────────────────────────
 function Badge(props) {
-  var s = STATUS[props.status] || STATUS.available;
   var isAr = (localStorage.getItem('claramed_lang') || 'en') === 'ar';
-  var labelMap = {
-    done:      isAr ? "مكتمل"       : "Completed",
-    confirmed: isAr ? "مؤكد"        : "Confirmed",
-    waiting:   isAr ? "في الانتظار" : "Waiting",
-    noshow:    isAr ? "غياب"        : "No-show",
-    available: isAr ? "متاح"        : "Available"
+  var styles = {
+    done:      { color: "#047857", bg: "#ecfdf5", dot: "#10b981", en: "Completed", ar: "مكتمل" },
+    confirmed: { color: "#1d4ed8", bg: "#eff6ff", dot: "#3b82f6", en: "Confirmed", ar: "مؤكد" },
+    waiting:   { color: "#b45309", bg: "#fffbeb", dot: "#f59e0b", en: "Waiting",   ar: "في الانتظار" },
+    noshow:    { color: "#be123c", bg: "#fff1f2", dot: "#f43f5e", en: "No-show",   ar: "غياب" },
+    available: { color: "#475569", bg: "#f1f5f9", dot: "#94a3b8", en: "Available", ar: "متاح" }
   };
-  var statusLabel = labelMap[props.status] || s.label;
+  var s = styles[props.status] || styles.available;
 
   return h('span', {
     style: {
       background: s.bg,
       color: s.color,
-      border: "1px solid " + s.color + "33",
-      borderRadius: 999,
-      padding: "4px 11px",
-      fontSize: 11.5,
-      fontWeight: 700,
+      borderRadius: 6,
+      padding: "3px 9px",
+      fontSize: 12,
+      fontWeight: 600,
       display: "inline-flex",
       alignItems: "center",
       gap: 6,
       whiteSpace: "nowrap",
     }
   },
-    h('span', {
-      style: {
-        width: 6, height: 6, borderRadius: "50%",
-        background: s.color, display: "inline-block"
-      }
-    }),
-    statusLabel
+    h('span', { style: { width: 6, height: 6, borderRadius: "50%", background: s.dot } }),
+    isAr ? s.ar : s.en
   );
 }
 
-// ─── KPI CARD ────────────────────────────────────────────────────
+// ─── KPI CARD (Flat, High-Craft Stripe/Linear Metric Tile) ───────
 function KPI(props) {
-  var label  = props.label;
-  var value  = props.value;
-  var sub    = props.sub;
-  var icon   = props.icon;
-  var accent = props.accent || C.teal;
-  var trend  = props.trend;
+  var label = props.label;
+  var value = props.value;
+  var sub   = props.sub;
+  var trend = props.trend;
+  var icon  = props.icon;
 
   return h('div', {
-    className: "kpi-card",
-    style: {
-      background: C.card,
-      borderRadius: 16,
-      padding: "20px 22px",
-      border: "1px solid " + C.border,
-      boxShadow: "0 1px 3px rgba(15,23,42,0.04), 0 6px 20px rgba(15,23,42,0.03)",
-      flex: 1,
-      minWidth: 195,
-    }
+    className: "surface-card",
+    style: { padding: "18px 20px", flex: 1, minWidth: 195 }
   },
-    // Top gradient accent bar
+    h('div', { style: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 } },
+      h('span', { style: { fontSize: 12.5, fontWeight: 500, color: C.textLight } }, label),
+      icon ? (ICON_PATHS[icon]
+        ? h(Icon, { name: icon, size: 16, color: "#94a3b8" })
+        : h('span', { style: { fontSize: 14, color: "#94a3b8" } }, icon)
+      ) : null
+    ),
     h('div', {
-      style: {
-        position: "absolute", top: 0, left: 0, right: 0, height: 3,
-        background: "linear-gradient(90deg, " + accent + ", " + C.tealMid + ")",
-        opacity: 0.85
-      }
-    }),
-    h('div', { style: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 } },
-      h('div', { style: { minWidth: 0 } },
-        h('div', {
-          style: {
-            color: C.textLight, fontSize: 11, fontWeight: 700,
-            textTransform: "uppercase", letterSpacing: "0.7px", marginBottom: 10
-          }
-        }, label),
-        h('div', {
-          className: "tabular",
-          style: { color: C.text, fontSize: 30, fontWeight: 800, lineHeight: 1.05, letterSpacing: "-0.8px" }
-        }, value),
-        h('div', { style: { display: "flex", alignItems: "center", gap: 8, marginTop: 10, flexWrap: "wrap" } },
-          trend ? h('span', {
-            style: {
-              background: C.tealLight, color: C.teal, fontSize: 11, fontWeight: 700,
-              padding: "2px 8px", borderRadius: 999
-            }
-          }, trend) : null,
-          sub ? h('span', { style: { color: C.textLight, fontSize: 12, fontWeight: 500 } }, sub) : null
-        )
-      ),
-      h('div', {
+      className: "tabular",
+      style: { fontSize: 26, fontWeight: 700, color: C.text, letterSpacing: "-0.03em", lineHeight: 1.1 }
+    }, value),
+    (trend || sub) ? h('div', { style: { display: "flex", alignItems: "center", gap: 8, marginTop: 10, fontSize: 12 } },
+      trend ? h('span', {
         style: {
-          width: 46, height: 46, borderRadius: 13, flexShrink: 0,
-          background: accent + "14",
-          border: "1px solid " + accent + "24",
-          display: "flex", alignItems: "center", justifyContent: "center",
-          fontSize: 22
+          background: "#f0fdfa", color: C.teal, fontWeight: 600,
+          padding: "2px 7px", borderRadius: 5, fontSize: 11.5
         }
-      }, icon)
-    )
+      }, trend) : null,
+      sub ? h('span', { style: { color: C.textLight } }, sub) : null
+    ) : null
   );
 }
 
 // ─── CARD ────────────────────────────────────────────────────────
 function Card(props) {
   return h('div', {
-    className: "hover-card",
-    style: Object.assign({
-      background: C.card,
-      borderRadius: 16,
-      border: "1px solid " + C.border,
-      boxShadow: "0 1px 3px rgba(15,23,42,0.04), 0 8px 24px rgba(15,23,42,0.03)",
-    }, props.style || {}),
+    className: "surface-card",
+    style: Object.assign({}, props.style || {}),
   }, props.children);
 }
 
@@ -123,16 +139,12 @@ function PageHeader(props) {
   return h('div', {
     style: {
       display: "flex", justifyContent: "space-between", alignItems: "center",
-      marginBottom: 24, flexWrap: "wrap", gap: 14
+      marginBottom: 20, flexWrap: "wrap", gap: 12
     }
   },
     h('div', null,
-      h('div', {
-        style: { fontSize: 26, fontWeight: 800, color: C.text, letterSpacing: "-0.6px" }
-      }, props.title),
-      props.sub ? h('div', {
-        style: { color: C.textLight, fontSize: 13.5, marginTop: 4, fontWeight: 500 }
-      }, props.sub) : null,
+      h('h1', { style: { fontSize: 22, fontWeight: 700, color: C.text, letterSpacing: "-0.025em" } }, props.title),
+      props.sub ? h('div', { style: { color: C.textLight, fontSize: 13, marginTop: 2 } }, props.sub) : null,
     ),
     props.action || null,
   );
@@ -143,187 +155,213 @@ function Btn(props) {
   var variant  = props.variant  || "primary";
   var size     = props.size     || "md";
   var disabled = props.disabled || false;
-  var pad      = size === "sm" ? "7px 14px" : "10px 20px";
+  var pad      = size === "sm" ? "6px 12px" : "8px 16px";
 
   var variantStyles = {
-    primary:   {
-      background: "linear-gradient(135deg, " + C.teal + " 0%, " + C.tealMid + " 100%)",
-      color: "#fff",
-      border: "none",
-      boxShadow: "0 4px 14px rgba(11, 122, 100, 0.25)"
-    },
-    secondary: {
-      background: C.card,
-      color: C.text,
-      border: "1px solid " + C.border,
-      boxShadow: "0 1px 2px rgba(15,23,42,0.04)"
-    },
-    danger:    {
-      background: "linear-gradient(135deg, #dc2626, #ef4444)",
-      color: "#fff",
-      border: "none",
-      boxShadow: "0 4px 12px rgba(239, 68, 68, 0.25)"
-    },
-    ghost:     {
-      background: C.tealFaint,
-      color: C.teal,
-      border: "1px solid " + C.teal + "30"
-    },
+    primary:   { background: C.teal,       color: "#ffffff", border: "1px solid " + C.teal },
+    secondary: { background: "#ffffff",    color: C.text,    border: "1px solid " + C.borderDark },
+    danger:    { background: "#be123c",    color: "#ffffff", border: "1px solid #be123c" },
+    ghost:     { background: "transparent",color: C.teal,    border: "1px solid transparent" },
   };
 
   return h('button', {
-    className: "btn-anim",
+    className: "btn-clean",
     type:     props.type || "button",
     onClick:  props.onClick,
     disabled: disabled,
     style: Object.assign({}, variantStyles[variant], {
-      padding: pad, borderRadius: 10, fontWeight: 700,
+      padding: pad, borderRadius: 8, fontWeight: 600,
       cursor: disabled ? "default" : "pointer",
       fontSize: size === "sm" ? 12.5 : 13.5,
       opacity: disabled ? 0.55 : 1,
-      display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6
+      display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6,
+      lineHeight: 1.25
     }, props.style || {}),
   }, props.children);
 }
 
-// ─── SIDEBAR ─────────────────────────────────────────────────────
+// ─── SIDEBAR (Crisp Light Editorial Navigation) ──────────────────
 function Sidebar(props) {
-  var user       = props.user;
-  var active     = props.active;
-  var setActive  = props.setActive;
-  var onLogout   = props.onLogout;
+  var user      = props.user;
+  var active    = props.active;
+  var setActive = props.setActive;
+  var onLogout  = props.onLogout;
 
-  var navKeys    = ROLE_NAV[user.role] || [];
-  var roleColors = { manager: C.purple, reception: C.accent, doctor: C.tealMid };
-  var isRtl      = (localStorage.getItem('claramed_lang') || 'en') === 'ar';
+  var navKeys = ROLE_NAV[user.role] || [];
+  var isRtl   = (localStorage.getItem('claramed_lang') || 'en') === 'ar';
+
+  var clinicInfo = {};
+  try { clinicInfo = JSON.parse(localStorage.getItem('claramed_clinic') || '{}'); } catch(e) {}
 
   var sidebarStyle = {
-    width: 252,
-    background: "linear-gradient(180deg, #061826 0%, #0b2638 55%, #071b29 100%)",
+    width: 240,
+    background: "#ffffff",
     height: "100vh",
     display: "flex",
     flexDirection: "column",
     position: "fixed",
     top: 0,
     zIndex: 100,
-    boxShadow: isRtl ? "-6px 0 30px rgba(6, 24, 38, 0.16)" : "6px 0 30px rgba(6, 24, 38, 0.16)",
   };
-  if (isRtl) sidebarStyle.right = 0;
-  else sidebarStyle.left = 0;
+  if (isRtl) {
+    sidebarStyle.right = 0;
+    sidebarStyle.borderLeft = "1px solid " + C.border;
+  } else {
+    sidebarStyle.left = 0;
+    sidebarStyle.borderRight = "1px solid " + C.border;
+  }
 
-  return h('div', { style: sidebarStyle },
+  return h('aside', { style: sidebarStyle },
 
-    // ── Brand Header
-    h('div', { style: { padding: "24px 20px 18px", borderBottom: "1px solid rgba(255,255,255,0.07)" } },
-      h('div', { style: { display: "flex", alignItems: "center", gap: 12 } },
-        h('div', {
-          style: {
-            width: 42, height: 42, borderRadius: 12,
-            background: "linear-gradient(135deg, " + C.teal + ", " + C.tealMid + ")",
-            boxShadow: "0 6px 18px rgba(20, 184, 154, 0.35)",
-            display: "flex", alignItems: "center", justifyContent: "center", fontSize: 21,
-          }
-        }, "🏥"),
-        h('div', null,
-          h('div', { style: { color: "#fff", fontWeight: 800, fontSize: 18, letterSpacing: "-0.5px" } }, "ClaraMed"),
-          h('div', { style: { display: "flex", alignItems: "center", gap: 6, marginTop: 3 } },
-            h('span', {
-              className: "pulse-dot",
-              style: { width: 7, height: 7, borderRadius: "50%", background: "#34d399", display: "inline-block" }
-            }),
-            h('span', { style: { color: "rgba(255,255,255,0.5)", fontSize: 10.5, fontWeight: 600, letterSpacing: "0.4px" } },
-              isRtl ? "سحابي مباشر · D1" : "CLOUD LIVE · D1"
-            )
-          )
-        )
+    // Brand Header
+    h('div', {
+      style: {
+        height: 58, padding: "0 18px",
+        display: "flex", alignItems: "center", gap: 10,
+        borderBottom: "1px solid " + C.border
+      }
+    },
+      h(BrandMark, { size: 30 }),
+      h('div', { style: { minWidth: 0 } },
+        h('div', { style: { fontWeight: 700, fontSize: 15.5, color: C.text, letterSpacing: "-0.02em", lineHeight: 1.1 } }, "ClaraMed"),
+        h('div', { style: { fontSize: 11, color: C.textLight, fontWeight: 500 } }, isRtl ? "إدارة العيادات" : "Clinical OS")
       )
     ),
 
-    // ── Navigation
-    h('nav', { style: { flex: 1, padding: "16px 12px", overflowY: "auto" } },
+    // Active Clinic Context Pill
+    clinicInfo.name ? h('div', { style: { padding: "12px 12px 4px" } },
       h('div', {
         style: {
-          color: "rgba(255,255,255,0.3)", fontSize: 10, fontWeight: 700,
-          textTransform: "uppercase", letterSpacing: "1px", padding: "0 12px 10px"
+          display: "flex", alignItems: "center", gap: 9,
+          padding: "8px 10px", borderRadius: 8,
+          background: "#f8fafc", border: "1px solid " + C.border
         }
-      }, isRtl ? "القائمة الرئيسية" : "Workspace"),
+      },
+        h(Icon, { name: "building", size: 15, color: C.teal }),
+        h('div', { style: { minWidth: 0, flex: 1 } },
+          h('div', { style: { fontSize: 12, fontWeight: 600, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, clinicInfo.name),
+          h('div', { style: { fontSize: 10.5, color: C.textLight } }, (clinicInfo.currency || "USD") + " · " + (clinicInfo.plan || "Pro"))
+        )
+      )
+    ) : null,
+
+    // Navigation
+    h('nav', { style: { flex: 1, padding: "12px 10px", overflowY: "auto" } },
+      h('div', {
+        style: {
+          color: "#94a3b8", fontSize: 11, fontWeight: 600,
+          padding: "4px 10px 8px", letterSpacing: "0.02em"
+        }
+      }, isRtl ? "القائمة" : "Navigation"),
       navKeys.map(function(key) {
         var m        = NAV_META[key];
         var isActive = active === key;
         var labelStr = typeof m.label === 'function' ? m.label() : m.label;
 
-        var navItemStyle = {
-          width: "100%", display: "flex", alignItems: "center", gap: 12,
-          padding: "11px 14px", borderRadius: 11, marginBottom: 4,
-          border: isActive ? "1px solid rgba(20, 184, 154, 0.35)" : "1px solid transparent",
-          cursor: "pointer",
-          background: isActive
-            ? "linear-gradient(90deg, rgba(20, 184, 154, 0.22), rgba(20, 184, 154, 0.06))"
-            : "transparent",
-          color:      isActive ? "#fff" : "rgba(255,255,255,0.6)",
-          fontWeight: isActive ? 700 : 500,
-          fontSize:   13.5,
-          textAlign:  isRtl ? "right" : "left",
-        };
-
         return h('button', {
           key: key,
-          className: "nav-item",
+          className: "nav-btn",
           onClick: function() { setActive(key); },
-          style: navItemStyle,
+          style: {
+            width: "100%", display: "flex", alignItems: "center", gap: 10,
+            padding: "8px 10px", borderRadius: 8, marginBottom: 2,
+            border: "none", cursor: "pointer",
+            background: isActive ? "#f0fdfa" : "transparent",
+            color:      isActive ? C.teal    : C.textMid,
+            fontWeight: isActive ? 600       : 500,
+            fontSize:   13.5,
+            textAlign:  isRtl ? "right" : "left",
+          },
         },
-          h('span', { style: { fontSize: 17, width: 22, textAlign: "center" } }, m.icon),
-          h('span', { style: { flex: 1 } }, labelStr),
-          isActive ? h('span', {
-            style: { width: 6, height: 6, borderRadius: "50%", background: C.tealMid }
-          }) : null
+          h(Icon, { name: m.icon, size: 16, color: isActive ? C.teal : "#64748b" }),
+          h('span', { style: { flex: 1 } }, labelStr)
         );
       })
     ),
 
-    // ── User Profile & Actions
-    h('div', { style: { padding: "14px 14px 18px", borderTop: "1px solid rgba(255,255,255,0.07)" } },
-      h('div', {
-        style: {
-          display: "flex", alignItems: "center", gap: 10, marginBottom: 12,
-          background: "rgba(255,255,255,0.05)", padding: "10px 12px", borderRadius: 12,
-          border: "1px solid rgba(255,255,255,0.06)"
-        }
-      },
+    // Footer: User + Controls
+    h('div', { style: { padding: "12px", borderTop: "1px solid " + C.border } },
+      h('div', { style: { display: "flex", alignItems: "center", gap: 10, padding: "4px 4px 12px" } },
         h('div', {
           style: {
-            width: 38, height: 38, borderRadius: 10, flexShrink: 0,
-            background: "linear-gradient(135deg, " + (roleColors[user.role] || C.teal) + ", " + C.navyMid + ")",
+            width: 32, height: 32, borderRadius: "50%", flexShrink: 0,
+            background: "#0f172a", color: "#fff",
             display: "flex", alignItems: "center", justifyContent: "center",
-            color: "#fff", fontWeight: 800, fontSize: 15,
+            fontWeight: 600, fontSize: 13
           }
         }, user.avatar || (user.name ? user.name.charAt(0).toUpperCase() : "U")),
-        h('div', { style: { minWidth: 0 } },
-          h('div', { style: { color: "#fff", fontSize: 13, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, user.name),
-          h('div', { style: { color: roleColors[user.role] || C.tealMid, fontSize: 11, fontWeight: 700 } }, t(user.role)),
+        h('div', { style: { minWidth: 0, flex: 1 } },
+          h('div', { style: { color: C.text, fontSize: 13, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, user.name),
+          h('div', { style: { color: C.textLight, fontSize: 11.5 } }, t(user.role))
         )
       ),
-      h('div', { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 } },
+      h('div', { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 } },
         h('button', {
-          onClick: function() { setLanguage((localStorage.getItem('claramed_lang') || 'en') === 'ar' ? 'en' : 'ar'); },
+          className: "nav-btn",
+          onClick: function() { setLanguage(isRtl ? 'en' : 'ar'); },
           style: {
-            padding: "8px 10px", borderRadius: 9,
-            background: "rgba(20, 184, 154, 0.12)",
-            border: "1px solid rgba(20, 184, 154, 0.25)",
-            color: "#5eead4", cursor: "pointer",
-            fontSize: 12, fontWeight: 700, transition: "all 0.15s",
+            padding: "6px 8px", borderRadius: 7,
+            background: "#f8fafc", border: "1px solid " + C.border,
+            color: C.textMid, cursor: "pointer", fontSize: 12, fontWeight: 500,
+            display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 5
           }
-        }, "🌐 " + t("changeLang")),
+        }, h(Icon, { name: "globe", size: 13, color: C.textLight }), t("changeLang")),
         h('button', {
+          className: "nav-btn",
           onClick: onLogout,
           style: {
-            padding: "8px 10px", borderRadius: 9,
-            background: "rgba(255,255,255,0.06)",
-            border: "1px solid rgba(255,255,255,0.1)",
-            color: "rgba(255,255,255,0.72)", cursor: "pointer",
-            fontSize: 12, fontWeight: 600, transition: "all 0.15s",
+            padding: "6px 8px", borderRadius: 7,
+            background: "#f8fafc", border: "1px solid " + C.border,
+            color: C.textMid, cursor: "pointer", fontSize: 12, fontWeight: 500,
+            display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 5
           }
-        }, "↩ " + t("signOut"))
+        }, h(Icon, { name: "logout", size: 13, color: C.textLight }), t("signOut"))
+      )
+    )
+  );
+}
+
+// ─── TOP APPLICATION BAR ─────────────────────────────────────────
+function TopBar(props) {
+  var active    = props.active;
+  var setActive = props.setActive;
+  var isAr      = (localStorage.getItem('claramed_lang') || 'en') === 'ar';
+  var meta      = NAV_META[active];
+  var pageTitle = meta ? (typeof meta.label === 'function' ? meta.label() : meta.label) : active;
+
+  return h('header', {
+    style: {
+      height: 58,
+      background: "rgba(255, 255, 255, 0.9)",
+      backdropFilter: "blur(8px)",
+      borderBottom: "1px solid " + C.border,
+      padding: "0 28px",
+      display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16,
+      position: "sticky", top: 0, zIndex: 50
+    }
+  },
+    h('div', { style: { display: "flex", alignItems: "center", gap: 8, fontSize: 13.5 } },
+      h('span', { style: { color: C.textLight, fontWeight: 500 } }, "ClaraMed"),
+      h('span', { style: { color: "#cbd5e1" } }, "/"),
+      h('span', { style: { color: C.text, fontWeight: 600 } }, pageTitle)
+    ),
+    h('div', { style: { display: "flex", alignItems: "center", gap: 12 } },
+      h('div', {
+        style: {
+          display: "inline-flex", alignItems: "center", gap: 6,
+          fontSize: 12.5, color: C.textMid, background: "#f8fafc",
+          border: "1px solid " + C.border, padding: "5px 10px", borderRadius: 7, fontWeight: 500
+        }
+      },
+        h(Icon, { name: "calendar", size: 14, color: C.textLight }),
+        h('span', { className: "tabular" }, fmt(TODAY_STR))
+      ),
+      h(Btn, {
+        size: "sm",
+        onClick: function() { setActive("appointments"); }
+      },
+        h(Icon, { name: "plus", size: 14, color: "#fff" }),
+        isAr ? "موعد جديد" : "New booking"
       )
     )
   );
