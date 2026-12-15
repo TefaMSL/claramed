@@ -480,6 +480,35 @@ export default {
           return json({ deleted: true, id: fileId });
         }
 
+        // Clinic Expenses (Salaries, Rent, Supplies, Marketing, Operations)
+        if (pathname === "/api/expenses" && method === "GET") {
+          const { results } = await env.DB.prepare("SELECT * FROM expenses WHERE clinic_id = ? ORDER BY date DESC, id DESC")
+            .bind(user.clinic_id)
+            .all();
+          return json(results);
+        }
+
+        if (pathname === "/api/expenses" && method === "POST") {
+          const { category, title, amount, date, notes } = await request.json();
+          if (!title || !amount) return json({ error: "Title and amount are required." }, 400);
+          const res = await env.DB.prepare(
+            "INSERT INTO expenses (clinic_id, category, title, amount, date, notes) VALUES (?, ?, ?, ?, ?, ?)"
+          )
+            .bind(user.clinic_id, category || "operations", title.trim(), Number(amount), date || new Date().toISOString().slice(0, 10), notes || "")
+            .run();
+          const created = await env.DB.prepare("SELECT * FROM expenses WHERE id = ?").bind(res.meta.last_row_id).first();
+          return json(created, 201);
+        }
+
+        const expMatch = pathname.match(/^\/api\/expenses\/(\d+)$/);
+        if (expMatch && method === "DELETE") {
+          const expId = Number(expMatch[1]);
+          await env.DB.prepare("DELETE FROM expenses WHERE id = ? AND clinic_id = ?")
+            .bind(expId, user.clinic_id)
+            .run();
+          return json({ deleted: true, id: expId });
+        }
+
         // Users
         if (pathname === "/api/users" && method === "GET") {
           const { results } = await env.DB.prepare(

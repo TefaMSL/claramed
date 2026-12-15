@@ -95,3 +95,14 @@ CREATE TABLE IF NOT EXISTS patient_files (
   FOREIGN KEY(clinic_id) REFERENCES clinics(id),
   FOREIGN KEY(patient_id) REFERENCES patients(id)
 );
+
+CREATE TABLE IF NOT EXISTS expenses (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  clinic_id INTEGER NOT NULL,
+  category TEXT NOT NULL,
+  title TEXT NOT NULL,
+  amount REAL NOT NULL,
+  date TEXT NOT NULL,
+  notes TEXT,
+  FOREIGN KEY(clinic_id) REFERENCES clinics(id)
+);

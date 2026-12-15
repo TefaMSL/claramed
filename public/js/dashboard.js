@@ -11,11 +11,16 @@ function ManagerDashboard(props) {
   var hoverIdx = hoverMonthState[0];
   var setHoverIdx = hoverMonthState[1];
 
-  var allApts        = ALL_APTS || [];
+  var allApts        = ALL_APTS     || [];
+  var allExps        = ALL_EXPENSES || [];
   var liveToday      = allApts.filter(function(a){ return a.date === TODAY_STR; });
   var upcoming4m     = allApts.filter(function(a){ return a.date >= TODAY_STR; });
   var doneRevenue    = allApts.filter(function(a){ return a.status === "done"; }).reduce(function(s, a){ return s + (Number(a.fee) || 0); }, 0);
   var pipelineRev    = allApts.filter(function(a){ return a.status === "confirmed" || a.status === "waiting"; }).reduce(function(s, a){ return s + (Number(a.fee) || 0); }, 0);
+  var grossRev       = doneRevenue + pipelineRev;
+  var totalExpenses  = allExps.reduce(function(s, e){ return s + (Number(e.amount) || 0); }, 0);
+  var netProfit      = grossRev - totalExpenses;
+  var profitMargin   = grossRev > 0 ? Math.round((netProfit / grossRev) * 100) : 0;
   var noShows        = allApts.filter(function(a){ return a.status === "noshow"; }).length;
   var completedCount = allApts.filter(function(a){ return a.status === "done"; }).length;
   var finishedTotal  = completedCount + noShows;
@@ -91,35 +96,35 @@ function ManagerDashboard(props) {
       )
     }),
 
-    // 4 Clean Metric Tiles
+    // 4 Clean Metric Tiles (Now with Live Net Profit & Expenses!)
     h('div', { style: { display: "flex", gap: 14, marginBottom: 18, flexWrap: "wrap" } },
       h(KPI, {
-        label: isAr ? "الإيرادات المحققة" : "Completed Revenue",
-        value: formatMoney(doneRevenue),
-        trend: "+" + completedCount + (isAr ? " مكتمل" : " visits"),
-        sub:   formatMoney(pipelineRev) + (isAr ? " متوقع" : " pipeline"),
+        label: isAr ? "إجمالي الإيرادات" : "Total Revenue",
+        value: formatMoney(grossRev),
+        trend: formatMoney(doneRevenue) + (isAr ? " محصّل" : " done"),
+        sub:   isAr ? "5 شهور" : "5-mo total",
         icon:  "dollar"
+      }),
+      h(KPI, {
+        label: isAr ? "المصروفات والمرتبات" : "Operating Expenses",
+        value: formatMoney(totalExpenses),
+        trend: allExps.length + (isAr ? " بند" : " items"),
+        sub:   isAr ? "مرتبات وتشغيل" : "payroll & ops",
+        icon:  "creditCard"
+      }),
+      h(KPI, {
+        label: isAr ? "صافي الربح (Net Profit)" : "Net Profit",
+        value: formatMoney(netProfit),
+        trend: profitMargin + "% " + (isAr ? "هامش" : "margin"),
+        sub:   isAr ? "بعد المصروفات" : "after expenses",
+        icon:  "chart"
       }),
       h(KPI, {
         label: t("apptsToday"),
         value: liveToday.length,
         trend: upcoming4m.length + (isAr ? " قادم" : " booked"),
-        sub:   isAr ? "خلال 4 شهور" : "next 4 months",
+        sub:   PATIENTS.length + (isAr ? " مريض" : " patients"),
         icon:  "calendar"
-      }),
-      h(KPI, {
-        label: isAr ? "معدل الإنجاز" : "Completion Rate",
-        value: doneRate + "%",
-        trend: noShows + (isAr ? " غياب" : " no-shows"),
-        sub:   isAr ? "معدل الحضور" : "attendance",
-        icon:  "checkCircle"
-      }),
-      h(KPI, {
-        label: t("totalPatients"),
-        value: PATIENTS.length,
-        trend: doctors.length + (isAr ? " أطباء" : " doctors"),
-        sub:   isAr ? "ملفات نشطة" : "active files",
-        icon:  "users"
       })
     ),
 

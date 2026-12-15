@@ -85,6 +85,7 @@ function _genApts() {
 }
 
 var ALL_APTS      = _genApts();
+var ALL_EXPENSES  = [];
 var TODAY_STR     = _now.toISOString().split("T")[0];
 var todayApts     = ALL_APTS.filter(function(a){ return a.date === TODAY_STR; });
 var thisMonthPrefix = _now.toISOString().split("T")[0].substring(0, 7);
@@ -127,7 +128,7 @@ var STATUS = {
 
 // ─── NAVIGATION CONFIG ────────────────────────────────────────────
 var ROLE_NAV = {
-  manager:   ["dashboard","appointments","schedules","patients","reports","users","subscription","settings"],
+  manager:   ["dashboard","appointments","schedules","patients","expenses","reports","users","subscription","settings"],
   reception: ["appointments","schedules","patients","settings"],
   doctor:    ["my-patients","prescriptions","settings"],
 };
@@ -137,6 +138,7 @@ var NAV_META = {
   "appointments":  { icon:"calendar",    label: function() { return t("appointments"); }  },
   "schedules":     { icon:"clock",       label: function() { return t("schedules"); }     },
   "patients":      { icon:"users",       label: function() { return t("patients"); }       },
+  "expenses":      { icon:"dollar",      label: function() { return t("expenses"); }      },
   "reports":       { icon:"chart",       label: function() { return t("reports"); }        },
   "users":         { icon:"shield",      label: function() { return t("users"); } },
   "subscription":  { icon:"creditCard",  label: function() { return t("subscription"); }   },
@@ -326,6 +328,7 @@ var TXT = {
     appointments: "Appointments",
     schedules: "Doctor Schedules",
     patients: "Patients",
+    expenses: "Expenses",
     reports: "Reports",
     users: "Users & Access",
     subscription: "Subscription",
@@ -407,6 +410,7 @@ var TXT = {
     appointments: "المواعيد",
     schedules: "جدولة الأطباء",
     patients: "المرضى",
+    expenses: "المصروفات",
     reports: "التقارير",
     users: "المستخدمين والصلاحيات",
     subscription: "الاشتراك والفوترة",

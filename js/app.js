@@ -31,9 +31,10 @@ function App() {
   var selPatient    = selPatState[0]; var setSelPatient = selPatState[1];
 
   // Central Database Synchronization
-  var patsState = useState([]); var pats = patsState[0]; var setPats = patsState[1];
-  var aptsState = useState([]); var apts = aptsState[0]; var setApts = aptsState[1];
+  var patsState  = useState([]); var pats  = patsState[0];  var setPats  = patsState[1];
+  var aptsState  = useState([]); var apts  = aptsState[0];  var setApts  = aptsState[1];
   var usersState = useState([]); var users = usersState[0]; var setUsers = usersState[1];
+  var expsState  = useState([]); var exps  = expsState[0];  var setExps  = expsState[1];
   var loadingState  = useState(false); var loading    = loadingState[0];  var setLoading    = loadingState[1];
   var mobileState   = useState(false); var mobileOpen = mobileState[0];   var setMobileOpen = mobileState[1];
   var prefTickState = useState(0);     var _prefTick  = prefTickState[0]; var setPrefTick   = prefTickState[1];
@@ -51,12 +52,14 @@ function App() {
       apiFetch('/patients'),
       apiFetch('/appointments'),
       apiFetch('/users'),
-      apiFetch('/clinic').catch(function(){ return null; })
+      apiFetch('/clinic').catch(function(){ return null; }),
+      apiFetch('/expenses').catch(function(){ return []; })
     ])
     .then(function(results) {
       if (results[3] && results[3].currency) {
         localStorage.setItem('claramed_clinic', JSON.stringify(results[3]));
       }
+      var loadedExps = Array.isArray(results[4]) ? results[4] : [];
       var mappedPats = results[0].map(function(p) {
         return {
           id: p.id,
@@ -94,11 +97,13 @@ function App() {
       PATIENTS = mappedPats;
       ALL_APTS = mappedApts;
       USERS = mappedUsers;
+      ALL_EXPENSES = loadedExps;
       todayApts = mappedApts.filter(function(a){ return a.date === TODAY_STR; });
       thisMonthApts = mappedApts.filter(function(a){ return a.date && a.date.indexOf(thisMonthPrefix) === 0; });
       setPats(mappedPats);
       setApts(mappedApts);
       setUsers(mappedUsers);
+      setExps(loadedExps);
       setLoading(false);
     })
     .catch(function(err) {
@@ -112,9 +117,10 @@ function App() {
   }, [user]);
 
   // Synchronize global references so legacy components still work
-  PATIENTS = pats;
-  ALL_APTS = apts;
-  USERS = users;
+      PATIENTS = pats;
+      ALL_APTS = apts;
+      USERS = users;
+      ALL_EXPENSES = exps;
 
   // Logic
   function handleSelectPatient(p) {
@@ -161,6 +167,7 @@ function App() {
       case "patients":
       case "my-patients":
       case "prescriptions": return h(PatientsPage, { user: user, onSelect: handleSelectPatient, onReload: loadAllData });
+      case "expenses":      return h(ExpensesPage, { onReload: loadAllData });
       case "reports":       return h(ReportsPage, null);
       case "users":         return h(UsersPage, { onReload: loadAllData });
       case "subscription":  return h(SubscriptionPage, null);
