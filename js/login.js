@@ -74,18 +74,18 @@ function Login(props) {
 
   var inputStyle = {
     width: "100%", height: 42, padding: "0 13px", borderRadius: 8,
-    border: "1px solid #d1d5db", fontSize: 14, color: C.text, background: "#ffffff"
+    border: "1px solid " + C.borderDark, fontSize: 14, color: C.text, background: C.surfaceAlt
   };
 
   return h('div', {
     className: "login-split",
-    style: { minHeight: "100vh", display: "grid", gridTemplateColumns: "1fr 1.1fr", background: "#ffffff" }
+    style: { minHeight: "100vh", display: "grid", gridTemplateColumns: "1fr 1.1fr", background: C.bg }
   },
     // ── LEFT: CLEAN AUTH COLUMN
     h('div', {
       style: {
         display: "flex", flexDirection: "column", justifyContent: "space-between",
-        padding: "28px 48px", background: "#ffffff"
+        padding: "28px 48px", background: C.card
       }
     },
       // Top bar
@@ -100,7 +100,7 @@ function Login(props) {
           onClick: function() { setLanguage(isAr ? 'en' : 'ar'); },
           style: {
             display: "inline-flex", alignItems: "center", gap: 6,
-            background: "#f8fafc", border: "1px solid " + C.border, color: C.textMid,
+            background: C.surfaceAlt, border: "1px solid " + C.border, color: C.textMid,
             cursor: "pointer", fontSize: 12.5, fontWeight: 500, padding: "5px 11px", borderRadius: 7
           }
         }, h(Icon, { name: "globe", size: 13, color: C.textLight }), t("changeLang"))
@@ -172,7 +172,7 @@ function Login(props) {
                 key: idx,
                 style: {
                   display: "flex", alignItems: "center", justifyContent: "space-between",
-                  padding: "8px 10px", borderRadius: 8, border: "1px solid " + C.border, background: "#f8fafc"
+                  padding: "8px 10px", borderRadius: 8, border: "1px solid " + C.border, background: C.surfaceAlt
                 }
               },
                 h('div', { style: { display: "flex", alignItems: "center", gap: 8 } },
@@ -187,7 +187,7 @@ function Login(props) {
                       className: "nav-btn",
                       onClick: function() { setEmail(acc.email); setPass(acc.pass); handleLogin(acc.email, acc.pass); },
                       style: {
-                        background: "#ffffff", color: C.textMid, border: "1px solid " + C.borderDark,
+                        background: C.card, color: C.textMid, border: "1px solid " + C.borderDark,
                         borderRadius: 6, padding: "4px 8px", fontSize: 11.5, fontWeight: 600, cursor: "pointer"
                       }
                     }, acc.role);

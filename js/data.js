@@ -161,7 +161,7 @@ function setCurrency(curr) {
 }
 
 function getTheme() {
-  return localStorage.getItem('claramed_theme') || 'light';
+  return localStorage.getItem('claramed_theme') || 'dark';
 }
 
 function toggleTheme() {
